@@ -24,8 +24,8 @@ The vLEI and/or LEI SHALL be encoded in an Identifier datatype as follows:
 - Identifier.extension[lei] = the vLEI
 
 Profiles:
-- [Profile of Identifier to hold LEI and vLEI](StructureDefinition-lei.html)
-- [Extension to carry the vLEI inside an Identifier](StructureDefinition-vlei.html)
+- [Profile of Identifier to hold LEI and vLEI](StructureDefinition-LEI.html)
+- [Extension to carry the vLEI inside an Identifier](StructureDefinition-VLEI.html)
 - [Profile Person with an LEI Identifier](StructureDefinition-PersonLei.html)
 - [Example Person with an LEI and vLEI](Person-example-person-lei.html)
 

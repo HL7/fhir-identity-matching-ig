@@ -53,7 +53,6 @@ not required by this profile and lives in other resources.
 
 // ---- Golden Identifier slice --------------------------------------------------------
 * identifier MS
-//* identifier ^slicing.discriminator.type = #pattern            // WG DECISION (§4 Q3): pattern > value
 * identifier ^slicing.discriminator.type = #value
 * identifier ^slicing.discriminator.path = "type"
 * identifier ^slicing.rules = #open
@@ -100,7 +99,7 @@ Parent: us-core-patient
 Title: "Golden Record Patient (US Core)"
 Description: "US Realm adapter: applies the Golden Record Identifier slice within a US Core Patient. Inherits US Core / USCDI must-supports in addition to the Golden Identifier slice."
 * identifier MS
-* identifier ^slicing.discriminator.type = #pattern
+* identifier ^slicing.discriminator.type = #value
 * identifier ^slicing.discriminator.path = "type"
 * identifier ^slicing.rules = #open
 * identifier contains GoldenIdentifier 1..* MS

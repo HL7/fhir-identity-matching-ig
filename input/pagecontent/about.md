@@ -2,7 +2,7 @@ This IG is the result of a multi-year effort to address the challenges of identi
 
 ### Useful Downloads
 
-Download the entire implementation guide [here](full-ig.zip)
+Download the entire implementation guide [here](../full-ig.zip)
 
 |                          | XML                           | JSON                            | Turtle                           |
 | ------------------------ | ----------------------------- | ------------------------------- | -------------------------------- |
