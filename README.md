@@ -40,7 +40,7 @@ Do we define STU3 as a backward compatible version, where we add breaking change
 - Latest allows for multiple golden identifiers. do we want that?
 - New extension OrganizationVLEI, should be harmonized with VLEI extension. These should be extensions on Identifier, not Organization element.
 - I understand that the system value for all LEI/vLEI identifiers is "https://www.gleif.org/lei"
-- Need diagramming of all of the new concepts: SETI, GLEIF, LEI, Golden Identifier, etc...
+- Need diagramming of all of the new concepts: SEDI, GLEIF, LEI, Golden Identifier, etc...
 - Clarify the boundaries among FAST Identity, FAST Security, FAST National Directory, and Credential Service Providers (CSPs) so the IG shows how the specifications work together within an end-to-end trust model.
   - What affect does FAST Identity have on NDH
   - How does FAST Security use the concepts in FAST Identity
@@ -48,3 +48,5 @@ Do we define STU3 as a backward compatible version, where we add breaking change
 - Incorporate plain-language explanations and consistent terminology, including use of “Credential Service Provider (CSP).” -- This is done closer to publication so that the AI summary is across the IG as it will be published.
 - Continue evaluating how vLEI, organizational credentials, delegated authority, and emerging models such as SEDI should be referenced within the IG without expanding beyond FAST Identity’s intended scope.
 - Bring back the IDI-MATCH operation. It will need to be further improved to allow for clients to request the organizations where the matched patient has data.
+- KERI is Key Event Receipt Infrastructure. - https://keri.foundation/ -- use for user identity
+- 
