@@ -50,4 +50,17 @@ Do we define STU3 as a backward compatible version, where we add breaking change
 - Bring back the IDI-MATCH operation. It will need to be further improved to allow for clients to request the organizations where the matched patient has data.
 - KERI is Key Event Receipt Infrastructure. - https://keri.foundation/ -- use for user identity
 - I removed the vendor names (Clear and id.me) at the request of CMS leadership. 
-- 
+
+
+### Need decisions
+
+- Is the logical model useful? It is unclear that anyone finds this useful. It throws many errors as it uses OAuth names and those are not valid element names in FHIR.
+  - https://build.fhir.org/ig/HL7/fhir-identity-matching-ig/branches/master/en/StructureDefinition-identity-assertion.html
+  - https://build.fhir.org/ig/HL7/fhir-identity-matching-ig/branches/master/en/StructureDefinition-oidc-token.html
+- Is it agreed that user identity is through OAuth jwt token; where as vLEI/LEI is for organization identity?
+  - Thus vLEI/LEI is only used for organization identity, not for individual user identity.
+  - OAuth JWT is used for Patient-as-a-user, Practitioner-as-a-user, RelatedPerson-as-a-user.
+  - OAuth JWT identity is used in the Golden-Patient-Identity as an Patient.identifier slice.
+  - OAuth JWT identity can be 
+- Unclear how FAST Security, which is defined using Certificate trust, needs to change to be using vLEI for organization identity verification.
+- Do we need to have a statement about post quantium cryptography?

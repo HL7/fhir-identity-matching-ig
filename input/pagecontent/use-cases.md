@@ -6,8 +6,8 @@ This section provides a high level overview of identity workflows outlined in th
 
 | Use-Case | Description | Interop Solution | Identity Container | Assurance Solution |
 | ---------- | ------------- | ------------------- | ----------------- | ----------------- |
-| Patient Golden Identity | A high assurance identity for a patient that serves as the foundation for accurate record matching and access control. | OAuth | OIDC ID Token | TBD |
-| Patient Record Matching | Finding a patient Golden Identity when the Patient can't provide their Identity Verification (e.g. unconscious, not yet verified, etc). | FHIR Operation | Patient | IDI-Match |
+| Golden Patient Identity | A high assurance identity for a patient that serves as the foundation for accurate record matching and access control. The unique identifier assigned to this Identity is used to link patient records across different systems and organizations. There is a profile on Patient.identifier for the purpose of holding the unique identifier, so that it can be consistently referenced across systems and compared. | OAuth | OIDC ID Token | TBD |
+| Patient Record Matching | Finding a Golden Patient Identity when the Patient can't provide their Identity Verification (e.g. unconscious, not yet verified, etc). | FHIR Operation | Patient | IDI-Match |
 | User Authentication and Authorization | Managing access to healthcare resources based on user identity and roles, founded on a High Assurance Identity. These may be patients, clinicians, payer agents, or other authorized agents. | OAuth | OIDC ID Token | TBD |
 | Clinician Identity | a subset of User Identity focused on clinicians. Verified at a High Assurance identity of a clinician to ensure accurate access control and record management. | OAuth | OIDC ID Token | TBD |
 | Payer Identity | a subset of User Identity focused on payers. Verified at a High Assurance identity of a payer professional to ensure accurate access control and claims management. | OAuth | OIDC ID Token | TBD |
@@ -17,7 +17,7 @@ This section provides a high level overview of identity workflows outlined in th
 
 ### Breakdown to use-cases
 
-Patient Golden Identity and User Identity are the two main categories of identity management covered in this IG. The Patient Golden Identity focuses on the unique and consistent identifier for a data subject (such as a patient or client) across different healthcare systems and organizations, while the User Identity focuses on the identity management for clinical users, patients as users, and other authorized agents such as relatives or caregivers. Where a Patient Golden Identity can be used, it must be used. When the Patient Golden Identity can be used there is no fuzzy matching, and there is less reliance on demographic information for identity. This does not eliminate the need to in-person confirm the patient's identity when necessary. The Patient Golden Identity is thus used for multiple use-cases: The Patient as a user, the patient as subject fo the data, the patient as the subject of care.
+Golden Patient Identity and User Identity are the two main categories of identity management covered in this IG. The Golden Patient Identity focuses on the unique and consistent identifier for a data subject (such as a patient or client) across different healthcare systems and organizations, while the User Identity focuses on the identity management for clinical users, patients as users, and other authorized agents such as relatives or caregivers. Where a Golden Patient Identity can be used, it must be used. When the Golden Patient Identity can be used there is no fuzzy matching, and there is less reliance on demographic information for identity. This does not eliminate the need to in-person confirm the patient's identity when necessary. The Golden Patient Identity is thus used for multiple use-cases: The Patient as a user, the patient as subject fo the data, the patient as the subject of care.
 
 The User Identity is used for Patient, but is also used for other types of Practitioners such as Clinical Practitioners and Payer Practitioners.
 
@@ -26,7 +26,7 @@ Organization Identity are used by organizations to uniquely identify themselves 
 Human and Organization Actors:
 
 - **Patient / Client**: The individual seeking healthcare services or accessing their own medical records.
-- **Credential Service Provider** (**CSP**): The nationwide commercial entity responsible for High Assurance identity verification, verifying the patient's identity and issuing a Golden Identifier. The CSP may use various methods such as document verification, biometric verification, and other identity assurance techniques.
+- **Credential Service Provider** (**CSP**): The nationwide commercial entity responsible for High Assurance identity verification, verifying the patient's identity and issuing a Golden Patient Identifier. The CSP may use various methods such as document verification, biometric verification, and other identity assurance techniques.
 - **IDP Service** (**IDP**): The service responsible for High Assurance Identity verifying the identity of individuals or organizations, which includes payers, and health systems. The IDP may use various methods such as document verification, biometric verification, and other identity assurance techniques.
 - **Healthcare System**: The organization providing healthcare services and managing patient interactions, including the use of Golden and User Identities for accurate record matching and access.
 - **Clinical Practitioner**: The healthcare professional providing care to the patient and accessing their medical records for clinical decision-making. Practitioners include clinical, and other healthcare users.
@@ -35,7 +35,7 @@ Human and Organization Actors:
 
 Technical Actors:
 
-- **Credential Service Provider** (**CSP**): The entity responsible for verifying the patient's identity and issuing a Golden Identifier. The CSP may use various identity assurance methods, such as document verification. The CSP may use various authentication methods, such as biometric verification, to ensure the accuracy of the identity verification process.
+- **Credential Service Provider** (**CSP**): The entity responsible for verifying the patient's identity and issuing a Golden Patient Identifier. The CSP may use various identity assurance methods, such as document verification. The CSP may use various authentication methods, such as biometric verification, to ensure the accuracy of the identity verification process.
 - **Authorization Server** (**AS**): The system responsible for making authorization decisions based on the User Identity tokens provided by the CSP. The Authorization Server may use role-based access control (RBAC) or attribute-based access control (ABAC) to determine the appropriate level of access for each user. The Authorization Server may also provide Consent enforcement (see FAST Consent Management)
 - **Relying Party** (**RP**): The healthcare system or application that relies on the User Identity tokens provided by the CSP for authentication and authorization. The RP may use the tokens to grant access to specific resources or perform actions on behalf of the user.
 - **Requesting Party** (**RQ**): The entity requesting access to a patient's medical records or other healthcare resources. The RQ is a system that may be used by a practitioner, patient, or other authorized agent. .
@@ -60,7 +60,7 @@ graph LR
     AS <--> CSP
 ```
 
-The Match Client does not have a Golden Identifier, so uses Match Service to find the Patient's Golden Identifier.
+The Match Client does not have a verifiable Golden Patient Identifier, so uses Match Service to find the Patient's Golden Patient Identifier. The Match Service does not result in a high assurance match, meaning that the Match Client must either take on the risk of an incorrect match or further verify the patient's identity through additional means before granting access to sensitive healthcare resources.
 
 ```mermaid
 graph LR
@@ -70,55 +70,69 @@ graph LR
     MatchClient <--> MatchService
 ```
 
-### Patient 
+### Patient
 
-Patients (Clients) present in multiple ways. They can be users, accessing their own data or setting up appointments; they are also the subjects of care and thus the subjects of data. The Golden Identity is the key identifier used to accurately link and manage their healthcare information across different systems and organizations.
+Patients (Clients) present in multiple ways. They can be users, accessing their own data or setting up appointments; they are also the subjects of care and thus the subjects of data. The Golden Patient Identity is the key identifier used to accurately link and manage their healthcare information across different systems and organizations.
 
-#### presents with a Golden Identity
+#### presents with a Golden Patient Identity
 
-When a patient presents with a Golden Identity, the healthcare system can use this identifier to accurately find the patient across different systems and organizations. The Golden Identity allows for seamless access to the patient's medical records, ensuring that the correct information is retrieved and used for clinical decision-making. The Golden Identity includes current and accurate demographics and other attributes. The Golden Identity has been identity assurance proofed.
+When a patient presents with a Golden Patient Identity, the healthcare system can use this identifier to accurately find the patient across different systems and organizations. The Golden Patient Identity allows for seamless access to the patient's medical records, ensuring that the correct information is retrieved and used for clinical decision-making. The Golden Patient Identity includes current and accurate demographics and other attributes. The Golden Patient Identity has been identity assurance proofed.
 
-This workflow the Patient is not a user (see next use-case), but is the subject of healthcare workflows such as treatment, payment, or other healthcare services. The Golden Identity is used to find the patient in the healthcare system, and the healthcare system may use the Golden Identity to retrieve the patient's medical records, update their information, or perform other actions related to their care.
+This workflow the Patient is not a user (see next use-case), but is the subject of healthcare workflows such as treatment, payment, or other healthcare services. The Golden Patient Identity is used to find the patient in the healthcare system, and the healthcare system may use the Golden Patient Identity to retrieve the patient's medical records, update their information, or perform other actions related to their care.
 
-The Golden Identifier is used to link all of the patient's medical records across different healthcare systems and organizations, ensuring that the patient's medical history is accurately maintained and accessible. The healthcare system may also use the Golden Identity to facilitate communication and coordination of care among different providers involved in the patient's treatment. The Golden Identity is also used to support patient privacy consent, patient preferences, and other patient-centered workflows that require accurate identification of the patient.
+The Golden Patient Identifier is used to link all of the patient's medical records across different healthcare systems and organizations, ensuring that the patient's medical history is accurately maintained and accessible. The healthcare system may also use the Golden Patient Identity to facilitate communication and coordination of care among different providers involved in the patient's treatment. The Golden Patient Identity is also used to support patient privacy consent, patient preferences, and other patient-centered workflows that require accurate identification of the patient.
 
 #### Patient presents as a User
 
-When a patient presents as a User, they may be accessing their own medical records or interacting with the healthcare system through a patient portal or other digital platform. In this case, the User Identity is derived off of the Golden Identifier. The CSP authenticates the User Identity, providing User Identity tokens (i.e., OpenId-Connect) to support authorization workflows at the healthcare system. The User Identity token includes current and accurate demographics and other attributes. The User Identity has been identity assurance proofed, and authenticated to the level of assurance required by the healthcare system.
+When a patient presents as a User, they may be accessing their own medical records or interacting with the healthcare system through a patient portal or other digital platform. In this case, the User Identity is derived off of the Golden Patient Identifier. The CSP authenticates the User Identity, providing User Identity tokens (i.e., OpenId-Connect) to support authorization workflows at the healthcare system. The User Identity token includes current and accurate demographics and other attributes. The User Identity has been identity assurance proofed, and authenticated to the level of assurance required by the healthcare system.
 
 The Patient is a user of the healthcare system, and the User Identity is used to access their own medical records, update their information, or perform other actions related to their care. For example: setup appointments, request prescription refills, update Consent provisions, review lab results, and communicate with their healthcare providers.
 
-#### Patient presents without a Golden Identity
+#### Patient presents without a Golden Patient Identity
 
-There are two scenarios when a patient presents without a Golden Identity depending on the urgency of the situation. Ultimately the Patient will need to obtain a Golden Identity to ensure accurate matching and access to their medical records in the future, but the immediate healthcare need will be accomplished with the available demographic information.
+There are two scenarios when a patient presents without a Golden Patient Identity depending on the urgency of the situation. Ultimately the Patient will need to obtain a Golden Patient Identity to ensure accurate matching and access to their medical records in the future, but the immediate healthcare need will be accomplished with the available demographic information.
 
-##### Patient is not able to get a Golden Identifier at this time
+##### Patient is not able to get a Golden Patient Identifier at this time
 
 Such as when the patient is not healthy in an urgent or emergent setting.
 
-When a patient presents without a Golden Identity, the healthcare system must rely on other demographic information to match the patient. This may include name, date of birth, address, and other identifying information. The system may use probabilistic matching algorithms to determine the likelihood of a match based on the available information. In cases where a match cannot be confidently established, the system may prompt for additional information or verification from the patient or their authorized representative.
+When a patient presents without a Golden Patient Identity, the healthcare system must rely on other demographic information to match the patient. This may include name, date of birth, address, and other identifying information. The system may use probabilistic matching algorithms to determine the likelihood of a match based on the available information. In cases where a match cannot be confidently established, the system may prompt for additional information or verification from the patient or their authorized representative.
 
 The Match Client can ask for only certain matches, or only the best ONE match be returned, or all matches.
 
-##### Patient is asked to get a Golden Identifier
+##### Patient is asked to get a Golden Patient Identifier
 
-In this case the Patient has not been issued a Golden Identifier, so is assisted with obtaining one. The verification process is handled by the Credential Service Provider (CSP) which is outside the scope of this IG. The CSP will verify the patient's identity and issue a Golden Identifier, which can then be used for future interactions with the healthcare system.
+In this case the Patient has not been issued a Golden Patient Identifier, so is assisted with obtaining one. The verification process is handled by the Credential Service Provider (CSP) which is outside the scope of this IG. The CSP will verify the patient's identity and issue a Golden Patient Identifier, which can then be used for future interactions with the healthcare system.
 
-The CSP will interact with the Data custodians to align the new Golden Identifier with the existing patient records, ensuring that the patient's medical history is accurately linked to their new identifier. This process may involve matching demographic information, such as name, date of birth, and address, to ensure that the correct records are associated with the new Golden Identifier.
+The CSP will interact with the Data custodians to align the new Golden Patient Identifier with the existing patient records, ensuring that the patient's medical history is accurately linked to their new identifier. This process may involve matching demographic information, such as name, date of birth, and address, to ensure that the correct records are associated with the new Golden Patient Identifier.
 
 CSP -> Match Service -> Data Custodian
 
-#### Maintenance of Golden Identifier
+#### Maintenance of Golden Patient Identifier
 
-over time Patients change their demographics, such as name, address, and phone number. The healthcare system must ensure that the Golden Identifier associated details are updated to reflect these changes, so that the patient's medical records remain accurate and accessible. The CSP may provide a process for patients to update their demographics information, which will then be used to update the Golden Identifier in the healthcare system. Relying Parties may also have a process for updating the Golden Identifier associated details, which will then be used to update the Golden Identifier in the healthcare system. The healthcare system may also have a process for verifying and validating the updated information to ensure that it is accurate and complete.
+over time Patients change their demographics, such as name, address, and phone number. The healthcare system must ensure that the Golden Patient Identifier associated details are updated to reflect these changes, so that the patient's medical records remain accurate and accessible. The CSP may provide a process for patients to update their demographics information, which will then be used to update the Golden Patient Identifier in the healthcare system. Relying Parties may also have a process for updating the Golden Patient Identifier associated details, which will then be used to update the Golden Patient Identifier in the healthcare system. The healthcare system may also have a process for verifying and validating the updated information to ensure that it is accurate and complete.
 
-A specific example is when two Golden Identifiers are found to be associated with the same patient. The healthcare system must have a process for merging the two Golden Identifiers into a single identifier, ensuring that all of the patient's medical records are accurately linked to the correct identifier. This may involve verifying the patient's identity and demographics information, as well as reviewing the medical records associated with each identifier to ensure that they are accurate and complete. This process might not be automated due to the sensitive nature of changing medical records and identities that had previously been used as high assurance identities. 
+A specific example is when two Golden Patient Identifiers are found to be associated with the same patient. The healthcare system must have a process for merging the two Golden Patient Identifiers into a single identifier, ensuring that all of the patient's medical records are accurately linked to the correct identifier. This may involve verifying the patient's identity and demographics information, as well as reviewing the medical records associated with each identifier to ensure that they are accurate and complete. This process might not be automated due to the sensitive nature of changing medical records and identities that had previously been used as high assurance identities. 
 
 #### Patient Resource Locator
 
-Match Client may have a Golden Identifier or may only have demographics information. The Match Client wants to know where (i.e. Organizations) the patient has records. The Match Client will use the Golden Identifier or demographics information to request a list of organizations where the patient has records. The Match Service will return a list of organizations where the patient has records
+Match Client may have a Golden Patient Identifier or may only have demographics information. The Match Client wants to know where (i.e. Organizations) the patient has records. The Match Client will use the Golden Patient Identifier or demographics information to request a list of organizations where the patient has records. The Match Service will return a list of organizations where the patient has records
 
 Alternately, the Match Service may return the list of organizations along with any relevant metadata about the records, such as the type of record, date of service, and other relevant information. TODO: This is a new feature not previously supported by the IDI-Match Operation.
+
+### RelatedPerson
+
+RelatedPerson Identity refers to the high assurance identity of individuals who have a significant relationship with a patient, such as family members, caregivers, or legal guardians. Verifying the identity of RelatedPersons ensures that they can appropriately access and manage the patient's health information and participate in care decisions. The identity verification process may involve validating personal information, legal documentation, and other relevant credentials to establish the RelatedPerson's authenticity and trustworthiness.
+
+The use-cases for RelatedPerson are only as a user. Thus user identity assurance and user identity authentication are expected.
+
+### Practitioner (clinical, payer, and other)
+
+Practitioner Identity refers to the high assurance identity of individual healthcare practitioners within the ecosystem. This includes clinicians, administrative staff, and other roles that require verified identity for access to healthcare systems and data. Ensuring the accurate identification and verification of practitioners is essential for maintaining data integrity, security, and compliance with regulatory requirements. The identity verification process may involve validating professional credentials, licenses, and other relevant information to establish the practitioner's authenticity and trustworthiness.
+
+Some Practitioners may have been issued an NPI. The NPI system is not seen as a high assurance, nor a good mechanism going forward. The NPI, when known, can be associated with the Practitioner through a slice on the Practitioner.identifier. However this value is simply like any other demographic when it comes to identity verification.
+
+The use-cases for Practitioner are only as a user, often a user at a healthcare organization or within a payer system. Often the Practitioner is represented as a PractitionerRole relationship. Often the Practitioner is acting onbehalf of a given organization. When acting onbehalf of the organization, the access control decision is based on the organization identity, not the individual practitioner's identity.
 
 ### Organization Identity
 

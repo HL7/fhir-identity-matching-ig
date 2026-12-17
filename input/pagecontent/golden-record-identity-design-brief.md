@@ -14,7 +14,7 @@
 
 The STU3 working branch (`stu3`, version `3.0.0-current`, FHIR R4, depends on `hl7.fhir.us.core: 6.1.0`) already contains an in-progress artifact in `input/fsh/Patient.fsh`:
 
-- A local `CodeSystem: IdentifierTypes` with a single concept `#golden` ("Golden Identifier").
+- A local `CodeSystem: IdentifierTypes` with a single concept `#golden` ("Golden Patient Identifier").
 - A `Profile: IDIPatient` (`Id: IDI-Patient`) whose **parent is `us-core-patient`**, slicing `Patient.identifier` on `type` and requiring a `GoldenIdentifier` slice (`1..*`, must-support) with `type`, `value`, `system`, `period`, and `assigner`.
 - The `sushi-config.yaml` scaffolds a `golden-identity.md` page plus `LEI_vLEI_primer.md` / `LEI_vLEI_Profiling.md`.
 
@@ -38,7 +38,7 @@ The Golden Record Identifier is a **durable, cross-domain identity token** — a
 |---|---|---|
 | **Applicability to non-EHR assigners** (CSPs, payers, HIEs, identity providers, international) | Broad — any actor can carry the slice | Narrow — presumes a US clinical data producer that can satisfy USCDI must-supports |
 | **Coupling of identity to clinical/USCDI data** | Clean separation; identity concern stands alone | Identity profile inherits race/ethnicity/birth-sex must-supports irrelevant to identity resolution |
-| **Reusability of the Golden Identifier slice** | Slice is portable to any Patient profile | Slice is bound into a US-Core-shaped record |
+| **Reusability of the Golden Patient Identifier slice** | Slice is portable to any Patient profile | Slice is bound into a US-Core-shaped record |
 | **Alignment with FAST `$IDI-match` input** (deliberately minimal, weighted-attribute bundles) | Strong — match payloads need not be full US Core patients | Weak — forces fuller records than matching requires |
 | **Regulatory floor / EHR reuse** (ONC USCDI, CMS interop; EHRs already emit US Core) | Requires a companion path for EHRs | Native — EHRs already produce this shape |
 | **Continuity with STU2 design** (IDI matching profiles were intentionally lightweight) | Consistent | A departure |
@@ -53,7 +53,7 @@ Rationale:
 
 The Golden Record Identifier is a context-neutral identity construct. Binding its normative definition to US Core forces every assigner — including CSPs and payers that are not US Core producers, and any future international reuse — to satisfy USCDI clinical must-supports that have nothing to do with establishing "who this is." Keeping the authoritative profile on base Patient preserves the clean separation between *identity* and *clinical/demographic* data that section 3 of this brief formalizes, and it stays consistent with the deliberately minimal, weighted-attribute philosophy of the STU2 `$IDI-match` design.
 
-At the same time, because the IG already depends on US Core 6.1.0 and EHRs are the primary match responders, we should not strand US-realm implementers. The companion profile (`GoldenRecordPatientUSCore`, `Parent: us-core-patient`) applies the same slice inside a US Core record, so an EHR persists the Golden Identifier with zero additional modeling. Both profiles share one slice definition, so there is a single source of truth for the identifier structure.
+At the same time, because the IG already depends on US Core 6.1.0 and EHRs are the primary match responders, we should not strand US-realm implementers. The companion profile (`GoldenRecordPatientUSCore`, `Parent: us-core-patient`) applies the same slice inside a US Core record, so an EHR persists the Golden Patient Identifier with zero additional modeling. Both profiles share one slice definition, so there is a single source of truth for the identifier structure.
 
 This two-profile pattern is a well-established HL7 approach when one construct must serve both a broad base and a constrained realm. It directly answers item #2 ("evaluate whether the profile should derive from base FHIR Patient rather than US Core") with: **yes for the authoritative profile, with a US Core companion for realm alignment.**
 
@@ -97,10 +97,10 @@ A single test distinguishes the two: *if the attribute can change without the pe
 
 | Attribute | FHIR element | Why it is core |
 |---|---|---|
-| Golden Identifier value | `identifier[GoldenIdentifier].value` | The identity token itself |
+| Golden Patient Identifier value | `identifier[GoldenIdentifier].value` | The identity token itself |
 | Identifier namespace / authoritative source | `identifier[GoldenIdentifier].system` | Scopes the value; names the authority/naming system |
 | Issuing CSP / assigner | `identifier[GoldenIdentifier].assigner` | Which credential service provider issued it |
-| Identifier type | `identifier[GoldenIdentifier].type` | Marks the slice as a Golden Identifier |
+| Identifier type | `identifier[GoldenIdentifier].type` | Marks the slice as a Golden Patient Identifier |
 | Validity period | `identifier[GoldenIdentifier].period` | When the assignment is/was valid |
 | Legal name | `name` | Primary human-readable identity attribute |
 | Date of birth | `birthDate` | High-value, stable matching attribute |
@@ -126,7 +126,7 @@ A single test distinguishes the two: *if the attribute can change without the pe
 
 Two adjacent items in the action list intersect this boundary and should be cross-referenced when this brief is socialized:
 
-- **Identity assurance.** The IG's IDIAL levels (IDIAL1.5 / 1.8 / 2) qualify *how well* the core attributes were verified. Assurance metadata — the IAL achieved, verification date, and per-attribute verification status — is **inside** the boundary as metadata about the identity assertion. The companion FSH marks where an assurance extension attaches to the Golden Identifier slice (placeholder pending a canonical URL decision).
+- **Identity assurance.** The IG's IDIAL levels (IDIAL1.5 / 1.8 / 2) qualify *how well* the core attributes were verified. Assurance metadata — the IAL achieved, verification date, and per-attribute verification status — is **inside** the boundary as metadata about the identity assertion. The companion FSH marks where an assurance extension attaches to the Golden Patient Identifier slice (placeholder pending a canonical URL decision).
 - **Organizational identity (LEI/vLEI).** The person's *organizational role* is explicitly **outside** the personal Golden Record boundary. The organization's own identity is modeled separately via LEI/vLEI (item #6), and an individual's authority to act for that organization is a **vLEI role credential** — a contextual, revocable relationship, not a core personal attribute. Keeping this out of the personal boundary is what lets the same person carry different roles across organizations without fragmenting their Golden Record.
 
 ---

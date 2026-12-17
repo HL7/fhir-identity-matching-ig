@@ -20,8 +20,8 @@
   <!-- Labels -->
   <text x="70" y="155" text-anchor="middle" font-size="21" font-weight="bold" fill="#1565C0">User</text>
   <text x="70" y="170" text-anchor="middle" font-size="21" font-weight="bold" fill="#1565C0">Identity</text>
-  <text x="220" y="140" text-anchor="middle" font-size="15" font-weight="bold" fill="#1565C0">Patient</text>
-  <text x="220" y="155" text-anchor="middle" font-size="15" font-weight="bold" fill="#1565C0">Golden</text>
+  <text x="220" y="140" text-anchor="middle" font-size="15" font-weight="bold" fill="#1565C0">Golden</text>
+  <text x="220" y="155" text-anchor="middle" font-size="15" font-weight="bold" fill="#1565C0">Patient</text>
   <text x="220" y="170" text-anchor="middle" font-size="15" font-weight="bold" fill="#1565C0">Identity</text>
   <text x="350" y="145" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Organization</text>
   <text x="350" y="160" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Identity</text>
