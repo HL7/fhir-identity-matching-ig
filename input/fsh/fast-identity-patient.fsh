@@ -29,7 +29,7 @@ Description: "Identifier type codes distinguishing Golden Record and CSP-issued 
 * ^caseSensitive = true
 * ^experimental = true
 * #GRI   "Golden Record Identifier" "A jurisdiction-scoped master person identifier maintained by a governing identity authority. A person may hold more than one (e.g. dual citizenship)."
-* #CSPID "Credential Service Provider Identifier" "A person identifier issued by a Credential Service Provider (e.g. CLEAR, ID.me, Login.gov)."
+* #CSPID "Credential Service Provider Identifier" "A person identifier issued by a Credential Service Provider."
 
 CodeSystem: FASTAssuranceLevelCS
 Id: fast-identity-assurance-level

@@ -8,7 +8,7 @@ Creation of a Golden Record and linking that to a Digital Identity and Identity 
 
 A possible workflow to create and use a Golden Record would be:
 
-1. Clear/ID.Me/Login.gov/etc. signs a person up, either through the IdP’s portal or at point of care, and creates a digital identity and token identifier.  The IdP would use verified demographics and biometrics (e.g. photo, 3D scan, etc.) as part of the creation, in future, this could include mobile Drivers Licenses or other sources of trusted identification
+1. An acceptable IdP signs a person up, either through the IdP’s portal or at point of care, and creates a digital identity and token identifier.  The IdP would use verified demographics and biometrics (e.g. photo, 3D scan, etc.) as part of the creation, in future, this could include mobile Drivers Licenses or other sources of trusted identification
 2. Each IdP shares that identity Common Data Model information with the other partnered IdPs creating a Golden Record common across all IdPs with one patient identifier that is used wherever that patient gets care. Each IdP may have separate internal identifiers but only the shared identifier is the Golden Record identifier.
 3. On the Payer/Provider side, the organization signs up with one of the IdP partners for provision of identity verification.
   - Larger hospitals may have identity verification terminal (as in airports)
