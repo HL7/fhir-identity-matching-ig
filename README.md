@@ -49,4 +49,5 @@ Do we define STU3 as a backward compatible version, where we add breaking change
 - Continue evaluating how vLEI, organizational credentials, delegated authority, and emerging models such as SEDI should be referenced within the IG without expanding beyond FAST Identity’s intended scope.
 - Bring back the IDI-MATCH operation. It will need to be further improved to allow for clients to request the organizations where the matched patient has data.
 - KERI is Key Event Receipt Infrastructure. - https://keri.foundation/ -- use for user identity
+- I removed the vendor names (Clear and id.me) at the request of CMS leadership. 
 - 

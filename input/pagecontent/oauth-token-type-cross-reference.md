@@ -91,7 +91,7 @@ specific sources:
   verified-claims envelope; the matrix does not infer verification for every
   field, particularly nicknames and alternate-name types.
 
-**The table below is represented in a [shared Excel spreadsheet](https://lantanagroup-my.sharepoint.com/:x:/p/c-john_moehrke/IQAj69AmdgxGRJIYV0sWUuf5AYwn443bjzoDqz0zw28y8YA?e=Kg9Ql0) for better visibility** The spreadsheet may be more advanced than the table below.
+**The table below is represented in a [shared Excel spreadsheet](https://lantanagroup-my.sharepoint.com/:x:/p/c-john_moehrke/IQAj69AmdgxGRJIYV0sWUuf5AYwn443bjzoDqz0zw28y8YA?e=Kh3Wh0) for better visibility** The spreadsheet may be more advanced than the table below.
 
 | Data element | OIDC Core | OIDC4IDA | TEFCA v3 | CMS v3.4 | Unified v1 (draft) | Unified v2 (draft) | OID4VP |
 |---|---|---|---|---|---|---|---|
