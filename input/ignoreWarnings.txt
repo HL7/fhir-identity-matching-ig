@@ -3,3 +3,18 @@
 # This IG uses US Core 6.1.0 because of TEFCA requirements
 The ImplementationGuide uses package hl7.fhir.us.core#6.1.0 released on 2023-06-30, but the most recent appropriate version is 8.0.1. This reference is getting old and the more recent version should be considered
 
+# The logical model is replicating OAuth which uses underline
+Constraint failed: eld-20: 'Element names should be simple alphanumerics with a max of 64 characters, or code generation tools may be broken%
+
+# Inherited from FHIR Core and/or us-core
+SD_PATH_SLICING_DEPRECATED
+MSG_DEPENDS_ON_DEPRECATED_NOTE
+
+# There are many URLs used as system values in profiles and examples
+Type_Specific_Checks_DT_URL_Resolve
+
+# Understood on terminology this is to be fixed TODO 
+MSG_EXPERIMENTAL
+
+# Yes, we are using older us-core 
+IG_DEPENDENCY_VERSION_WARNING_OLD

@@ -1,6 +1,12 @@
 Changes from the previous version are summarized below with links to the corresponding HL7 ticket. The summaries below are non-normative. No change log was created for STU1 due to it being the first published version of this IG.
 
-### Version 2.0.0 - STU2 (Change log is new to this version)
+## Version 3.0.0 - STU3 (Change log is new to this version)
+
+STU3 moved to a model where commercial credential issuers play a fundamental role in identity management. Off loading the high-assurance processes to these credential issuers allows healthcare organizations to focus on care delivery while ensuring that identities are verified and trusted.
+
+TODO: Insert summary of changes introduced in STU3
+
+## Version 2.0.0 - STU2 (Change log is new to this version)
 
 |Ticket|Ticket Description|
 |---------|----------|
@@ -67,13 +73,4 @@ Changes from the previous version are summarized below with links to the corresp
 |[FHIR-51517](https://jira.hl7.org/browse/FHIR-51517)|Update $match to $idi-match in 10.0.2, 10.0.3, 10.0.4|
 {: .grid}
 
-<style>
-table, th, td 
-{
-  border: 1px solid Silver; 
-  padding: 5px
-}
-th {
-  background: Azure; 
-}
-</style>
+
