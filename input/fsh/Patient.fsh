@@ -41,7 +41,7 @@ Description: "Type code(s) that mark a Patient.identifier as a Golden Record Ide
 Profile: GoldenRecordPatient
 Parent: Patient
 //Id: GoldenRecord-Patient
-Title: "Golden Record Patient (Universal)"
+Title: "Universal Golden Record Patient"
 Description: """
 Patient carrying a Golden Record Identifier, derived from base FHIR Patient so it is
 usable by any assigner — EHRs, payers, HIEs, and Credential Service Providers (CSPs) —
@@ -96,7 +96,7 @@ not required by this profile and lives in other resources.
 Profile: GoldenRecordPatientUSCore
 Parent: us-core-patient
 //Id: GoldenRecord-Patient-uscore
-Title: "Golden Record Patient (US Core)"
+Title: "US Core Golden Record Patient"
 Description: "US Realm adapter: applies the Golden Record Identifier slice within a US Core Patient. Inherits US Core / USCDI must-supports in addition to the Golden Identifier slice."
 * identifier MS
 * identifier ^slicing.discriminator.type = #value
