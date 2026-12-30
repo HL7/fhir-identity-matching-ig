@@ -8,18 +8,16 @@ This section provides a high level overview of identity workflows outlined in th
 | ---------- | ------------- | ------------------- | ----------------- | ----------------- |
 | Golden Patient Identity | A high assurance identity for a patient that serves as the foundation for accurate record matching and access control. The unique identifier assigned to this Identity is used to link patient records across different systems and organizations. There is a profile on Patient.identifier for the purpose of holding the unique identifier, so that it can be consistently referenced across systems and compared. | OAuth | OIDC ID Token | TBD |
 | Patient Record Matching | Finding a Golden Patient Identity when the Patient can't provide their Identity Verification (e.g. unconscious, not yet verified, etc). | FHIR Operation | Patient | IDI-Match |
-| User Authentication and Authorization | Managing access to healthcare resources based on user identity and roles, founded on a High Assurance Identity. These may be patients, clinicians, payer agents, or other authorized agents. | OAuth | OIDC ID Token | TBD |
-| Clinician Identity | a subset of User Identity focused on clinicians. Verified at a High Assurance identity of a clinician to ensure accurate access control and record management. | OAuth | OIDC ID Token | TBD |
-| Payer Identity | a subset of User Identity focused on payers. Verified at a High Assurance identity of a payer professional to ensure accurate access control and claims management. | OAuth | OIDC ID Token | TBD |
-| Health System Identity Verification | Verifying the High Assurance identity of a health system organization to ensure accurate access control and record management. | FAST Security | LEI / vLEI | TBD |
-| Payer Identity Verification | Verifying the High Assurance identity of a payer organization to ensure accurate access control and claims management. | FAST Security | LEI / vLEI | TBD |
+| Patient and RelatedPerson User Identity | A commercial CSP verifies and authenticates a patient or related person as a user; authorization and any representative relationship are evaluated separately. | OAuth / OpenID Connect | OIDC ID Token | CSP identity assurance |
+| Practitioner acting for an organization | A clinician, payer professional, or other practitioner acts in a specific role for a specific organization. A SEDI-anchored personal identity, professional credentials when applicable, and an organizational role are separate evidence. | Credential presentation and transaction integration under discussion | SEDI / ACDC credentials; FHIR Practitioner and PractitionerRole | Issuer trust and verification policy under discussion |
+| Health System or Payer Organization Identity | Identify and verify the organization independently of the person acting for it. | FAST Security integration under discussion | Organization identifier, potentially LEI / vLEI | Organizational credential verification |
 {: .grid}
 
 ### Breakdown to use-cases
 
-Golden Patient Identity and User Identity are the two main categories of identity management covered in this IG. The Golden Patient Identity focuses on the unique and consistent identifier for a data subject (such as a patient or client) across different healthcare systems and organizations, while the User Identity focuses on the identity management for clinical users, patients as users, and other authorized agents such as relatives or caregivers. Where a Golden Patient Identity can be used, it must be used. When the Golden Patient Identity can be used there is no fuzzy matching, and there is less reliance on demographic information for identity. This does not eliminate the need to in-person confirm the patient's identity when necessary. The Golden Patient Identity is thus used for multiple use-cases: The Patient as a user, the patient as subject fo the data, the patient as the subject of care.
+Golden Patient Identity and User Identity are the two main categories of identity management covered in this IG. The Golden Patient Identifier identifies the patient as the subject of care, treatment, payment, and related data across healthcare systems; it is not a practitioner, RelatedPerson, or organization identifier. User Identity concerns authentication of patients, clinicians, and other authorized agents such as relatives or caregivers. Where a Golden Patient Identity can be used, it must be used. When the Golden Patient Identity can be used there is no fuzzy matching, and there is less reliance on demographic information for identity. This does not eliminate the need to in-person confirm the patient's identity when necessary. A patient acting as a user may be linked to their patient identity, but user authentication and patient matching are distinct.
 
-The User Identity is used for Patient, but is also used for other types of Practitioners such as Clinical Practitioners and Payer Practitioners.
+Patient and RelatedPerson users follow the commercial CSP identity and login approach described below. Clinical and payer practitioners acting for organizations follow the separate proposed [Practitioner and Organization Identity](practitioner-organization-identity.html) approach. A person may participate in both contexts, but a patient Golden Identifier does not establish a professional role, and a professional role does not identify a patient record.
 
 Organization Identity are used by organizations to uniquely identify themselves and establish trust in interactions with other entities, such as healthcare systems, payers, and regulatory bodies. This ensures accurate access control, record management, and claims processing.
 
@@ -27,8 +25,8 @@ Human and Organization Actors:
 
 - **Patient / Client**: The individual seeking healthcare services or accessing their own medical records.
 - **Credential Service Provider** (**CSP**): The nationwide commercial entity responsible for High Assurance identity verification, verifying the patient's identity and issuing a Golden Patient Identifier. The CSP may use various methods such as document verification, biometric verification, and other identity assurance techniques.
-- **IDP Service** (**IDP**): The service responsible for High Assurance Identity verifying the identity of individuals or organizations, which includes payers, and health systems. The IDP may use various methods such as document verification, biometric verification, and other identity assurance techniques.
-- **Healthcare System**: The organization providing healthcare services and managing patient interactions, including the use of Golden and User Identities for accurate record matching and access.
+- **IDP Service** (**IDP**): A service that verifies or authenticates an individual. Patient and RelatedPerson workflows use commercial identity providers; practitioner and organization evidence is described separately.
+- **Healthcare System**: The organization providing healthcare services and managing patient interactions, including the use of Golden Patient Identifiers for record matching and user identities for access.
 - **Clinical Practitioner**: The healthcare professional providing care to the patient and accessing their medical records for clinical decision-making. Practitioners include clinical, and other healthcare users.
 - **Payer Organization**: The organization responsible for managing healthcare claims, authorizations, and other payer-related activities for the patient.
 - **Payer Practitioner**: The healthcare professional associated with a payer organization, responsible for managing claims, authorizations, and other payer-related activities for the patient.
@@ -44,7 +42,7 @@ Technical Actors:
 
 **The Prime interactions**
 
-The following are illustrative of the prime interactions between the Technical Actors in the identity workflows:
+The following are illustrative of the prime interactions between the Technical Actors in the patient identity workflows; they do not prescribe the practitioner credential exchange:
 
 The RQ is accessing the RP, the RP redirects (OAuth) to the AS, the AS redirects to the CSP for authentication, the CSP returns a token to the AS, the AS returns a token to the RP, and the RP returns a token to the RQ. The RQ then uses the token to access resources on behalf of the patient.
 
@@ -84,7 +82,7 @@ The Golden Patient Identifier is used to link all of the patient's medical recor
 
 #### Patient presents as a User
 
-When a patient presents as a User, they may be accessing their own medical records or interacting with the healthcare system through a patient portal or other digital platform. In this case, the User Identity is derived off of the Golden Patient Identifier. The CSP authenticates the User Identity, providing User Identity tokens (i.e., OpenId-Connect) to support authorization workflows at the healthcare system. The User Identity token includes current and accurate demographics and other attributes. The User Identity has been identity assurance proofed, and authenticated to the level of assurance required by the healthcare system.
+When a patient presents as a User, they may be accessing their own medical records or interacting with the healthcare system through a patient portal or other digital platform. The CSP authenticates the user and provides identity tokens (i.e., OpenID Connect) to support authorization workflows at the healthcare system. The authenticated user can be linked to the patient's Golden Patient Identifier for matching the patient as the subject of the records. The User Identity token includes current and accurate demographics and other attributes. The User Identity has been identity assurance proofed, and authenticated to the level of assurance required by the healthcare system.
 
 The Patient is a user of the healthcare system, and the User Identity is used to access their own medical records, update their information, or perform other actions related to their care. For example: setup appointments, request prescription refills, update Consent provisions, review lab results, and communicate with their healthcare providers.
 
@@ -124,7 +122,7 @@ Alternately, the Match Service may return the list of organizations along with a
 
 RelatedPerson Identity refers to the high assurance identity of individuals who have a significant relationship with a patient, such as family members, caregivers, or legal guardians. Verifying the identity of RelatedPersons ensures that they can appropriately access and manage the patient's health information and participate in care decisions. The identity verification process may involve validating personal information, legal documentation, and other relevant credentials to establish the RelatedPerson's authenticity and trustworthiness.
 
-The use-cases for RelatedPerson are only as a user. Thus user identity assurance and user identity authentication are expected.
+The use-cases for RelatedPerson are only as a user. Thus user identity assurance and user identity authentication are expected using the patient/consumer identity-provider approach. Authentication of the RelatedPerson does not itself establish their relationship to the patient or their authority to access the patient's data.
 
 ### Practitioner (clinical, payer, and other)
 
@@ -132,11 +130,15 @@ Practitioner Identity refers to the high assurance identity of individual health
 
 Some Practitioners may have been issued an NPI. The NPI system is not seen as a high assurance, nor a good mechanism going forward. The NPI, when known, can be associated with the Practitioner through a slice on the Practitioner.identifier. However this value is simply like any other demographic when it comes to identity verification.
 
-The use-cases for Practitioner are only as a user, often a user at a healthcare organization or within a payer system. Often the Practitioner is represented as a PractitionerRole relationship. Often the Practitioner is acting onbehalf of a given organization. When acting onbehalf of the organization, the access control decision is based on the organization identity, not the individual practitioner's identity.
+The practitioner acts as a user, often on behalf of a healthcare or payer organization. The proposed approach anchors the practitioner's personal identity in SEDI and uses a **portable practitioner identifier** intended to remain the same when the person moves between or works at multiple organizations. Professional licensure is separate when relevant, and an organizational credential describes the practitioner's role and delegated authority at a particular organization. The organization has its own identity, potentially using LEI/vLEI. FHIR `PractitionerRole` relates the practitioner and organization in a particular role; it does not replace verification of the credential. SEDI identifier issuance and governance remain to be confirmed.
+
+For example, a clinician may have different roles at two organizations. A consent rule permitting access only as a clinician at one organization does not necessarily permit the same person to access the data while acting for the other. The relying party considers the individual, the organization, the role, the requested action, and applicable consent and policy together. The credential relationships, FHIR mapping, and open decisions are described in [Practitioner and Organization Identity](practitioner-organization-identity.html).
 
 ### Organization Identity
 
 Organization Identity refers to the high assurance identity of an organization within the healthcare ecosystem. This includes health systems, payers, and other healthcare-related organizations. Verifying the identity of an organization ensures accurate access control, record management, and compliance with regulatory requirements. The identity verification process may involve validating legal entity identifiers (LEI), organizational structure, and other relevant credentials to establish the organization's authenticity and trustworthiness.    
+
+An organization's LEI identifies the legal entity; it is not the SEDI identifier of a practitioner acting for it. Organizational credentials and the individual's role credential can provide complementary evidence.
 
 ### Consumer to Organization
 

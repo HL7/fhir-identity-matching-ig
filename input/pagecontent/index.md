@@ -1,10 +1,10 @@
 <div class="stu-note" markdown="1"> 
 
-STU3 is moving to a model where nationwide commercial credential issuers play a fundamental role in identity management. Providing a common method of identity lookup, verification, authentication, and referencing, with a service that assures the identity and provides authentication as necessary.
+STU3 is moving to a model where commercial credential issuers play a fundamental role in patient and RelatedPerson identity management. A separate proposed approach addresses practitioner identity and roles in organizations, as described in [Practitioner and Organization Identity](practitioner-organization-identity.html).
 
 </div>
 
-Creation of a Golden Record and linking that to a Digital Identity and Identity token can create a better age of care and reduced costs for Providers and Payers.  Working with private sector identity providers (IdPs) Common Data Model can create a method to critically reduce issues with patient matching and individual data breaches by creating an environment where trust is created through partnerships.
+Creation of a patient Golden Record and linking that to a Digital Identity and Identity token can create a better age of care and reduced costs for Providers and Payers. Working with private sector identity providers (IdPs) Common Data Model can create a method to critically reduce issues with patient matching and individual data breaches by creating an environment where trust is created through partnerships. The following workflow concerns patient identity, not practitioner or organization credentials.
 
 A possible workflow to create and use a Golden Record would be:
 
@@ -47,8 +47,8 @@ This Implementation Guide was designed with the goals of:
 - Improving patient matching that continues to rely on demographics, so that matching is based on attributes verified at a high level of assurance along with rubrics determined through stakeholder consensus--giving implementers a framework that may be considered recognized security practices for patient matching and identity management;
 - Establishing a well-defined 1) professional healthcare user and 2) consumer-facing identity management playbook that begins with the identity verification event and continues through a transaction with requirements of identity services, requesters, and responders, in order to provide measurable confidence in the identities of all parties to a healthcare transaction such that reliable health data results may be returned, results returned more often, with increased predictably, and at increasing scale;
 - Establishing a reliable and unambiguous mechanism to identify organizations, proving their bona fides and their ownership through the existing Global Legal Entity Identifier Foundation (GLEIF) and the Legal Entity Identifier (LEI);
-- Utilize a verifiable credential bound to the LEI called a Verifiable Legal Entity Identifier (vLEI) in order to provide a cryptographic capability to assert organizational and individual identity as an alternative to Digital Certificates;
-- Make use of credentials that are chained to the vLEI for a legal entity that assert what authorizations the organization has obtained and who at the organization is delegating this authority.
+- Explore the use of verifiable LEI (vLEI) credentials for organizational identity alongside existing security mechanisms;
+- Describe the proposed SEDI-anchored practitioner identity and separate professional and organizational role credentials, including how they relate to organizational identity and delegated authority.
 
 This guide is divided into several pages which are listed in the menu bar.
 
@@ -56,6 +56,7 @@ This guide is divided into several pages which are listed in the menu bar.
 - [Use Cases](use-cases.html): This page provides workflows around core Identity concepts, as well as Use Case workflows that highlight different types of healthcare transactions.
 - [Golden Identity](golden-identity.html): This page describes the appropriate usage of identity for associating with the subject's data (Patient or Client) for cross-organizational exchange.
 - Identity
+  - [Practitioner and Organization Identity](practitioner-organization-identity.html): This page introduces SEDI, ACDC, KERI, the proposed practitioner-to-role-to-organization relationships, and open design questions.
   - [LEI and vLEI Primer](LEI_vLEI_primer.html): This page provides an introduction to LEI and vLEI concepts for organizational identity.
   - [LEI and vLEI Profiling](LEI_vLEI_Profiling.html): This page provides guidance on profiling LEI and vLEI for verifiable organizational identity.
   - [FHIR Identity](identity.html): This page provides best practices for individual and organizational identity management in the healthcare context.

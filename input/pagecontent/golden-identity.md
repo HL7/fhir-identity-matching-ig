@@ -1,4 +1,6 @@
-The Golden Patient Identity is a concept that represents a unique and consistent identifier for a data subject (such as a patient or client) across different healthcare systems and organizations. It is designed to improve the accuracy of patient matching and identity management in healthcare transactions. The Golden Patient Identity can be used in conjunction with limited demographics to deterministically match an individual human or organizational identity, providing a preferred method for matching on an individual across different systems.
+The Golden Patient Identity is a concept that represents a unique and consistent identifier for a data subject (such as a patient or client) across different healthcare systems and organizations. It is designed to improve the accuracy of patient matching and identity management in healthcare transactions. The Golden Patient Identity can be used in conjunction with limited demographics to deterministically match an individual, providing a preferred method for matching a patient across different systems. Commercial credential service providers support this patient identity approach; practitioner roles and organization identity are addressed separately in [Practitioner and Organization Identity](practitioner-organization-identity.html).
+
+The Golden Patient Identifier is reserved for identifying a patient as the subject of care, treatment, payment, and related records. It is not an identifier for a practitioner acting in a professional role, a RelatedPerson, or an organization.
 
 - [Golden Patient Identity Design Notes](golden-design-notes.html) 
 - [Golden Record Identity Design Brief](golden-record-identity-design-brief.html) 
@@ -16,5 +18,5 @@ Patient.identifier
 
 ### Matching
 
-Sometimes the identifier is not available, and matching must be done on demographics.  This IG recommends the use of the FHIR `$match` operation to request a match given the information that the client knows. The algorithm that the server uses is not specified.
+Sometimes the identifier is not available, and matching must be done on demographics. This IG profiles the FHIR `$match` operation as [$IDI-match](OperationDefinition-IDI-match.html) for cross-organizational matching by authorized, trusted parties. The algorithm that the server uses is not specified.
 

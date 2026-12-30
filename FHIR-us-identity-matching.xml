@@ -62,7 +62,6 @@
 <artifact deprecated="true" id="NamingSystem/Identity-HL7-Person-Identifier" key="NamingSystem-Identity-HL7-Person-Identifier" name="Identity-HL7-Person-Identifier"/>
 <artifact deprecated="true" id="Bundle/MATCHOperationResponse" key="Bundle-MATCHOperationResponse" name="MATCHOperationResponse"/>
 <artifact id="StructureDefinition/oidc-token" key="StructureDefinition-oidc-token" name="OpenID Connect ID Token"/>
-<artifact id="StructureDefinition/organization-vlei" key="StructureDefinition-organization-vlei" name="Organization vLEI"/>
 <artifact deprecated="true" id="Patient/ExamplePatientINCOMPLETE" key="Patient-ExamplePatientINCOMPLETE" name="Patient-INCOMPLETE"/>
 <artifact deprecated="true" id="Patient/ExamplePatientL0" key="Patient-ExamplePatientL0" name="Patient-L0"/>
 <artifact deprecated="true" id="Patient/ExamplePatientL1" key="Patient-ExamplePatientL1" name="Patient-L1"/>
@@ -95,6 +94,7 @@
 <page key="LEI_vLEI_Profiling" name="LEI and vLEI Profiling"/>
 <page key="oauth-token-type-cross-reference" name="OAuth Token Type Cross Reference"/>
 <page key="patient-matching" name="Patient Matching"/>
+<page key="practitioner-organization-identity" name="Practitioner and Organization Identity"/>
 <page key="toc" name="Table of Contents"/>
 <page key="use-cases" name="Use Cases"/>
 </specification>

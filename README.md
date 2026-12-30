@@ -13,48 +13,57 @@ This project is intended to enhance interoperability among patient matching and 
 
 For more information about this project see the project [Confluence Page](https://confluence.hl7.org/display/PA/Patient+Matching+PSS)
 
+[Confluence Home FAST Identity and Patient Matching](https://confluence.hl7.org/spaces/FAST/pages/358254757/Interoperable+Digital+Identity+and+Patient+Matching)
+
 ## Why the change for STU3
 
 See [unified identity token payload discussion](unified-identity-token-payload-discussion-v0.1.md)
+
+### Commercial patient identity services
+
+The following examples offer capabilities relevant to patient identity proofing or authentication:
+
+- [CLEAR1](https://identity.clearme.com/industries/healthcare) offers reusable identity verification for healthcare workflows, including patient onboarding and medical record access.
+- [ID.me](https://www.va.gov/resources/verifying-your-identity-on-vagov/) provides identity verification and sign-in for services including VA.gov.
+- [LexisNexis Risk Solutions](https://lexisnexisrisk.com/en-us/healthcare/identity-verification) offers identity proofing and authentication for healthcare registration, login, and access.
+
+These are examples, not endorsements or a complete list. Their capabilities differ; inclusion does not establish support for the proposed Golden Patient Identifier, `$IDI-match`, or all IG requirements. Implementers must confirm the applicable assurance, integration, privacy, and trust requirements.
+
+### Commercial practitioner and organization identity services
+
+These examples provide different pieces of the proposed approach:
+
+- [Provenant](https://provenant.net/) and [Veridian](https://veridian.id/solutions/vlei-gleif) are listed by [GLEIF as qualified vLEI issuers](https://www.gleif.org/en/organizational-identity/get-an-lei-vlei/get-a-vlei). vLEI credentials can support organizational identity and certain organizational roles.
+- [Verifiable](https://verifiable.com/) offers practitioner credentialing and primary-source verification services, which can support review of professional qualifications.
+
+These examples are not endorsements and do not establish support for SEDI, the proposed portable practitioner identifier, or the complete practitioner-to-role-to-organization design. SEDI issuance and integration, role credential profiles, and trust policies remain to be determined.
 
 ### TODO and Notes
 
 This is not an ordered list, but rather a collection of items that need to be addressed in the IG.  Some of these are questions that need to be answered, some are items that need to be added to the IG, and some are items that need to be clarified.
 
-Those that have Patient data, will work with an idp to get LEI issued, and record that value in the Patient.identifier.
-
-How will duplicate LEI issued will get merged/linked?
-
-will the community trust all LEI issued by some set of IDPs? Regardless of if they ever identified as a patient or user?
-
-need transactions identified between IDPs to assure non-duplicate issuance.
-
-need transaction for authorized retrieval of LEI details given an LEI.
-- usecase. New patient shows up and has an LEI. Thus the healthcare organization can get the current Demographics given that LEI. So the patient does not need to provide demographics independently.
-
-will LEI support sensitive demographics? Will they be able to protect them? (sexual orientation, gender identity, etc) If this is not part of the LEI, then there is still recognition of the need for the FHIR Patient elements.
+- Determine how duplicate Golden Patient Identifiers are detected and linked or reconciled, including any coordination needed among identity providers.
+- Determine which patient identity issuers and identifiers participating organizations will trust.
+- Determine how authorized parties can obtain current patient demographics using a Golden Patient Identifier, including privacy protections for sensitive demographics.
 
 Do we define STU3 as a backward compatible version, where we add breaking changes in the version after that? Tefca and cms alignment may be hard.
 
-- I need help understanding the 'brief §' use such as 'brief §4'
 - Latest allows for multiple golden identifiers. do we want that?
-- New extension OrganizationVLEI, should be harmonized with VLEI extension. These should be extensions on Identifier, not Organization element.
 - I understand that the system value for all LEI/vLEI identifiers is "https://www.gleif.org/lei"
-- Need diagramming of all of the new concepts: SEDI, GLEIF, LEI, Golden Identifier, etc...
+- Consider an overview diagram connecting the patient Golden Identifier approach with the separate SEDI, GLEIF, and LEI concepts. The practitioner-to-role-to-organization relationship is already diagrammed.
 - Clarify the boundaries among FAST Identity, FAST Security, FAST National Directory, and Credential Service Providers (CSPs) so the IG shows how the specifications work together within an end-to-end trust model.
   - What affect does FAST Identity have on NDH
   - How does FAST Security use the concepts in FAST Identity
   - What are the responsibilities assigned to CSP without explicit "how" 
 - Incorporate plain-language explanations and consistent terminology, including use of “Credential Service Provider (CSP).” -- This is done closer to publication so that the AI summary is across the IG as it will be published.
 - Continue evaluating how vLEI, organizational credentials, delegated authority, and emerging models such as SEDI should be referenced within the IG without expanding beyond FAST Identity’s intended scope.
-- Bring back the IDI-MATCH operation. It will need to be further improved to allow for clients to request the organizations where the matched patient has data.
-- KERI is Key Event Receipt Infrastructure. - https://keri.foundation/ -- use for user identity
-- I removed the vendor names (Clear and id.me) at the request of CMS leadership. 
+- Improve the restored IDI-Match operation to allow clients to request the organizations where the matched patient has data.
+- Resolve the generated broken `CodeSystem-v2-0203.html` link in the IG Publisher's IP statements; the terminology package supplies a relative web-source URL.
 
 
 ### Need decisions
 
-- Is the logical model useful? It is unclear that anyone finds this useful. It throws many errors as it uses OAuth names and those are not valid element names in FHIR.
+- Is the logical model useful? It is unclear that anyone finds this useful. Its names generate many FHIR element-name warnings; the existing names are being preserved.
   - https://build.fhir.org/ig/HL7/fhir-identity-matching-ig/branches/master/en/StructureDefinition-identity-assertion.html
   - https://build.fhir.org/ig/HL7/fhir-identity-matching-ig/branches/master/en/StructureDefinition-oidc-token.html
 - Is it agreed that user identity is through OAuth jwt token; where as vLEI/LEI is for organization identity?
@@ -64,3 +73,6 @@ Do we define STU3 as a backward compatible version, where we add breaking change
   - OAuth JWT identity can be 
 - Unclear how FAST Security, which is defined using Certificate trust, needs to change to be using vLEI for organization identity verification.
 - Do we need to have a statement about post quantium cryptography?
+- Confirm the SEDI specification, portable practitioner identifier issuance and governance, credential schemas and references, and organizational role and authority attributes.
+- Determine how credential evidence is transported and bound to the authenticated session, including its integration with FAST Security.
+- Define credential and license status checks, revocation effects, validation frequency, caching, and behavior when status is unavailable.

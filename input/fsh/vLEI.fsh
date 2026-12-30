@@ -2,14 +2,14 @@
 Profile: LEI
 Parent: Identifier
 Title: "An Identifier with a value that is a Legal Entity Identifier (LEI)"
-Description: "An Identifier with a value that is a Legal Entity Identifier (LEI), and may carry the verified LEI (vLEI)"
+Description: "An Identifier with a value that is a Legal Entity Identifier (LEI), and may carry a verifiable LEI (vLEI) credential attachment."
 * use MS // should this be fixed? Doesn't seem this should be fixed.
 * type MS // TODO: should this be specified? should we identify a type code for LEI? Should that be here or in THO?
 * system 1..1 MS
 * system = "https://www.gleif.org/lei"
 * system ^comment = "The system URI for the LEI is https://www.gleif.org/lei, which is the official source for LEI information. This URI indicates that the identifier value is a Legal Entity Identifier (LEI) as defined by the Global Legal Entity Identifier Foundation (GLEIF)."
 * value 1..1 MS
-* value ^comment = "The value of the identifier is a Legal Entity Identifier (LEI) as defined in ISO 17442. The LEI is a 20-character alphanumeric code that uniquely identifies legal entities participating in financial transactions. The vLEI may be used to indicate that the LEI has been verified and is valid."
+* value ^comment = "The value is a 20-character Legal Entity Identifier (LEI) as defined in ISO 17442. A vLEI attachment is evidence to be verified, not proof by its presence that the LEI or credential is valid."
 * value obeys lei-format
 * period 0..1 MS
 * period ^comment = "The period during which the binding of the LEI to this Identifier use is valid. This should not be longer than the valid life of the LEI itself."
@@ -22,13 +22,13 @@ Description: "An Identifier with a value that is a Legal Entity Identifier (LEI)
 * extension contains VLEI named vlei 0..* // one or more LEI
 
 Invariant: lei-format
-Description: "The value of the identifier must be a valid Legal Entity Identifier (LEI) as defined in ISO 17442. The LEI is a 20-character alphanumeric code that uniquely identifies legal entities participating in financial transactions. The vLEI may be used to indicate that the LEI has been verified and is valid."
+Description: "The LEI value must consist of 20 uppercase letters or digits. This format check does not validate the checksum, registration, or credential."
 Expression: "value.matches('^[0-9A-Z]{20}$')"
 Severity: #error
 
 Extension: VLEI
 Title: "vLEI"
-Description: "An extension to hold the verified LEI (vLEI) indicating that the LEI has been verified and is valid. Note that the vLEI is not further decomposed into the Attachment elements, as pulling these values outside of the vLEI leaves them unprotected. Thus any access to the vLEI elements should go through the proper vLEI validation process and use the values in the then validated vLEI."
+Description: "Carries a verifiable LEI (vLEI) credential as an attachment to its LEI Identifier. The attachment is not itself proof of validity; verify the credential, issuer, subject, and current status using applicable trust and verification policy."
 Context: Identifier
 * value[x] 1..1 MS
 * value[x] only Attachment
@@ -77,7 +77,7 @@ Usage: #example
 Profile: OrganizationLei
 Parent: us-core-organization
 Title: "An Organization resource that includes an Identifier with a value that is a Legal Entity Identifier (LEI)"
-Description: "An Organization resource that includes an Identifier with a value that is a Legal Entity Identifier (LEI), and may carry the verified LEI (vLEI). This profile is used to represent an organization that has a legal entity identifier, which is typically used for organizations that are involved in financial transactions. The profile includes an extension for the verified LEI (vLEI) to indicate that the LEI has been verified and is valid."
+Description: "An Organization resource that includes an LEI Identifier and may carry a verifiable LEI credential attachment. The credential requires independent verification."
 * identifier ^slicing.discriminator[1].type = #type
 * identifier ^slicing.discriminator[1].path = "$this"
 * identifier ^slicing.rules = #open
@@ -87,12 +87,10 @@ Description: "An Organization resource that includes an Identifier with a value 
 Instance: example-organization-lei
 InstanceOf: OrganizationLei
 Title: "Example of an Organization with a Legal Entity Identifier (LEI)"
-Description: "This is an example of an Organization resource that includes an Identifier with a value that is a Legal Entity Identifier (LEI). The Identifier uses the LEI profile to specify that the value is a valid LEI, and includes the system URI for the LEI. The example also includes an extension for the verified LEI (vLEI) to indicate that the LEI has been verified and is valid."
+Description: "An example Organization with an LEI identifier. The value is illustrative and does not demonstrate a verified vLEI."
 Usage: #example
 * identifier[lei].system = "https://www.gleif.org/lei"
 * identifier[lei].value = "5493001KJTIIGC8Y1H11"
-* identifier[lei].extension[vlei].valueAttachment.contentType = #application/json
-* identifier[lei].extension[vlei].valueAttachment.data = "eyJ2bG9nSW5mb1Jlc3VsdCI6eyJ2bG9nSW5mb0NvZGVDb250ZW50IjoiQmVzdCB2bG9nSW5mbw=="
 * active = true
 * name = "Example Organization"
 

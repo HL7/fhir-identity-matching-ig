@@ -1,13 +1,12 @@
 # FAST Identity — Golden Record & CSP Identifier Representation
 
-Draft design notes for the FAST Identity STU3 co-leads workgroup.
-Prepared by Mark Scrimshire (Onyx Health).
+These notes concern a patient's identifier as the subject of treatment, payment, and related records. They do not define a practitioner, RelatedPerson, or organization identity.
 
 ## Problem
 
 FAST Identity STU3 needs to represent, on a FHIR `Patient`:
 
-1. A **Golden Record Identifier (GRI)** — a master person identifier maintained by a
+1. A **Golden Record Identifier (GRI)** — a patient identifier maintained by a
    governing identity authority.
 2. **CSP-issued person identifiers** each of which assures the same level of identity proofing.
 

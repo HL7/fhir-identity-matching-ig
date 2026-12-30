@@ -12,7 +12,7 @@ A representation of asserted identity information, including names, postal addre
 - Informed by US-Core [Patient Profile](https://build.fhir.org/ig/HL7/US-Core/StructureDefinition-us-core-patient.html)
 """
 
-* masterIdentifier 1..1 string "The master identifier"
+* masterIdentifier 1..1 BackboneElement "The master identifier"
 * masterIdentifier.system 1..1 string "The system of the master identifier"
 * masterIdentifier.value 1..1 string "The identifier value"
 

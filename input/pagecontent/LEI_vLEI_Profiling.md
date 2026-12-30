@@ -7,7 +7,7 @@ This guidance defines how the FAST Identity Matching IG profiles the use of the 
 
 - The FHIR `Organization` resource as the carrier of organizational identity.
 - The decision rule for when an LEI string is sufficient and when a verifiable LEI credential is required.
-- The bridge from a verified organization to an **IAL2-assured individual** acting on its behalf, conveyed via OOR or ECR credentials. (FHIR `Practitioner` / `PractitionerRole` profiling for OOR/ECR is referenced but defined in companion FAST Identity guidance.)
+- The proposed bridge from a verified organization to an identity-assured individual acting on its behalf, potentially using role credentials. The credential type and FHIR `Practitioner` / `PractitionerRole` profiling remain open.
 - Alignment with **UDAP** and the **FAST Security IG**.
 
 **Out of scope.**
@@ -26,50 +26,36 @@ For use within this IG:
 - **ECR credential** — a vLEI credential binding a named individual to the legal entity for a specific engagement context, with the role label defined by the issuing organization.
 - **AID (Autonomic Identifier)** — a self-certifying KERI identifier whose value is mathematically derived from its controlling key state. The vLEI credential subject is identified by an AID. AIDs are stable across key rotations and are independent of the X.509 PKI; verification proceeds via the AID's KERI Key Event Log (KEL), resolved through one or more OOBI URLs.
 - **KEL (Key Event Log)** — the tamper-evident, append-only log of all key events for an AID (inception, rotations, delegations). Verifiers consult the KEL to confirm the current key state of the AID at the time a credential was signed.
-- **OOBI (Out-Of-Band Introduction)** — a URL that allows a relying party to bootstrap KERI verification material (KEL, witness endpoints) for a given AID. See §B.5.2 for healthcare-specific guidance on hosting OOBIs at organization-controlled `.well-known` paths.
+- **OOBI (Out-Of-Band Introduction)** — information that can allow a relying party to discover KERI verification material for an AID. See §B.5.2 for its relationship to credential verification.
 
 ### B.3 Profiling Principle: Identifier vs. Credential
 
 The single most important profiling principle in this section is the distinction between an **identifier** and a **credential**:
 
 - The **LEI is an identifier**. It tells you *which* legal entity is being referred to. It belongs in `Organization.identifier`.
-- The **vLEI is a credential**. It tells you *that* the entity referred to is genuinely the one identified by that LEI, and it carries independently-verifiable cryptographic proof of that fact. It does not replace the LEI in `Organization.identifier`; it is conveyed via a credential reference and verified out of band of the FHIR resource itself.
+- The **vLEI is a credential**. It carries verifiable assertions about a legal entity and does not replace the LEI in `Organization.identifier`. The credential and its status must be verified before relying on its assertions.
 
-A FHIR resource never embeds a vLEI credential inline. Instead, the resource:
+A FHIR resource can carry the LEI as a structured `identifier` and, optionally, the vLEI credential as an attachment in an extension on that identifier.
 
-1. Carries the LEI as a structured `identifier`, and
-2. Optionally carries an extension or link indicating that a verifiable credential exists, where it is anchored (KERI AID), and through which QVI it was issued.
+FHIR resources are mutable and may be re-served. The presence of an attachment is not a validation result; a verifier must check the credential and sufficiently current status evidence under the applicable trust framework.
 
-This separation matters because FHIR resources are mutable, propagated, and frequently re-served — the verifiable claim must be re-checkable from a stable cryptographic source, not from the FHIR copy.
+### B.4 Decision Matrix — LEI and vLEI Use
 
-### B.4 Decision Matrix — When LEI Is Sufficient, When vLEI Is Required
-
-The following matrix maps common FAST scenarios to the minimum identity assurance needed for the **organizational** layer. The matrix is non-normative for STU3 but is intended to harden into SHALL/SHOULD language as adoption matures.
+The following matrix illustrates the distinction between identification and evidence that may support authentication or delegation. It does not require vLEI for every transaction; acceptable evidence and assurance depend on the trust framework.
 
 #### B.4.1 Matrix: Organizational Identity Assurance
 
-| # | Scenario | Trust requirement | LEI sufficient? | vLEI required? | Rationale |
-|---|---|---|---|---|---|
-| 1 | Listing an organization in a directory (NDH, payer directory, network roster) | Identification only | Yes | No | The directory is the source of truth; the LEI cross-references the entity globally. |
-| 2 | Cross-walking organizational records between networks (e.g., NDH ↔ TEFCA participant list) | Identification only | Yes | No | Reconciliation does not require real-time proof; the LEI is an unambiguous join key. |
-| 3 | Regulatory or analytics reporting that names an organization | Identification only | Yes | No | The relying party validates by registry lookup, not by credential. |
-| 4 | A FHIR `Organization` resource published as reference data | Identification only | Yes | Optional (recommended) | Adding a vLEI reference future-proofs the resource for downstream verifiers. |
-| 5 | Issuing or rotating an OAuth client credential bound to an organization | Authentication of legal entity | No | Yes | The authorization server must prove which legal entity controls the client; LEI alone is unauthenticated. |
-| 6 | Asserting an organization in a UDAP dynamic client registration | Authentication of legal entity | No | Yes | UDAP today binds to X.509 + DNS; the vLEI binds to the legal entity behind the cert. See §B.7. |
-| 7 | Cross-network FHIR data exchange where TLS and the responding server's cert do not establish *who the requester legally is* | Authentication of legal entity | No | Yes | Endpoint trust ≠ entity trust. The vLEI closes the gap. |
-| 8 | Submitting prior authorization, regulatory filings, claims attachments, or payment instructions on behalf of an organization | Authentication + delegation | No | Yes (Legal Entity + OOR/ECR) | High-trust transactions require both organizational authentication and proof that the human (or system) is authorized to act on the entity's behalf. |
-| 9 | Delegating a specific authority to a vendor, an admin staff member, a system, or a downstream organization, or AI agent | Authentication + delegation | No | Yes (ECR) | ECR is the explicit mechanism for engagement-context delegation; LEI cannot express delegation. |
-| 10 | Logging / auditing an action attributed to an organization in a way that survives later dispute | Cryptographic accountability | No | Yes | Only a cryptographically signed credential supports non-repudiation. |
-| 11 | Population health, benchmarking, or de-identified analytics that name participating organizations | Identification only | Yes | No | No transactional trust required. |
-| 12 | Initial onboarding of an organization to a network where credentials will *later* be issued | Identification (then authentication on issuance) | Yes (initial); vLEI on activation | Required by go-live | The organization can be referenced by LEI during paperwork; the vLEI is required before the entity is allowed to authenticate. |
+| Scenario | What the LEI provides | Additional evidence |
+|---|---|---|
+| Directory listing or cross-network record linkage | Identifies the legal entity being referenced. | The directory or recipient determines how to validate the record and its association. |
+| OAuth client registration or FHIR exchange | Identifies the claimed organization; it does not authenticate a client or presenter. | A vLEI may provide organizational evidence alongside UDAP and other credentials accepted by the trust framework. |
+| A person or system acting for an organization | Identifies the organization, not the actor's role or authority. | Role or delegation evidence, authentication, and authorization policy are evaluated separately. A vLEI role credential is a possible mechanism. |
+| Audit of an action | Identifies an organization named in an audit record. | Attribution depends on the evidence, authentication, logging, and applicable policy; a credential alone does not establish non-repudiation. |
 {: .grid}
 
 #### B.4.2 Plain-English Decision Rule
 
-> **Use the LEI alone when you only need to *identify* the organization.**
-> **Use the vLEI when the organization, or a person, or agent, acting on its behalf, is *acting* — making, signing, asserting, or authorizing something — and the relying party needs cryptographic proof.**
-
-A useful test question: *"If this assertion turned out to be wrong, would I want a cryptographic record of who actually made it?"* If yes, vLEI is required.
+> **Use an LEI to identify an eligible legal entity.** When authentication or delegated authority is needed, evaluate the evidence required by the relevant trust framework. A vLEI can provide verifiable organizational or role assertions, but is not an automatic access grant.
 
 ### B.5 Organization Resource Profiling
 
@@ -79,130 +65,37 @@ The LEI is conveyed as an entry in `Organization.identifier` with the following 
 
 - `system` = `https://www.gleif.org/lei` (canonical GLEIF URI for the LEI)
 - `value` = the 20-character LEI string (uppercase per ISO 17442)
-- `use` = `official`
-- `type.coding` = an `IDTYPE` code (the FAST Identity work group will publish a CodeSystem or extend an existing one; in the interim, a `Coding` with `display = "Legal Entity Identifier"` is acceptable for narrative IGs)
+- `use` and `type` may be populated when applicable; the current LEI profile does not fix either value.
 
-**Cardinality guidance.** This IG SHOULD treat the LEI as the *preferred* organizational identifier where one is available, while continuing to permit NPI, Tax ID, and OID identifiers in the same `Organization.identifier` array. Slicing on `system` allows multiple identifiers to coexist without ambiguity.
+The LEI can coexist with NPI, Tax ID, and OID identifiers. The [FAST Identity Organization profile](StructureDefinition-FASTIdentityOrganization.html) makes its LEI slice optional; the [Organization LEI profile](StructureDefinition-OrganizationLei.html) requires an LEI. The LEI format invariant checks length and characters, not the checksum or registration.
 
-#### B.5.2 Conveying vLEI Verifiability
+#### B.5.2 Conveying a vLEI credential
 
-A FHIR resource cannot carry a verifiable credential by value. It can, however, signal:
+The [LEI Identifier profile](StructureDefinition-LEI.html) permits the [vLEI extension](StructureDefinition-VLEI.html) on the LEI identifier. The extension's `valueAttachment` carries the credential data with content type `application/json`. The [FAST Identity Organization profile](StructureDefinition-FASTIdentityOrganization.html) applies that identifier profile to its optional LEI slice.
 
-- **That** a Legal Entity vLEI Credential exists for this organization,
-- **Where** the credential's KERI AID can be discovered,
-- **Through which QVI** the credential was issued, and
-- **Where** verification material (KEL/TEL anchors, witness endpoints) can be reached via one or more **OOBI URLs**.
+The attachment carries credential evidence; it does not establish that the credential is authentic, current, or bound to the organization. A verifier checks the credential and its issuer, subject, applicable chain, key state, and status under the relevant trust framework. KERI OOBIs and witnesses may help obtain verification material, but an OOBI or witness receipt is not a substitute for credential-status verification. This guide does not prescribe a FHIR extension or a domain path for OOBI discovery.
 
-The FAST Identity work group SHOULD define a single extension on `Organization.identifier` (slice: LEI) for this purpose. A working name is `org-vlei-anchor`. The extension should carry, at minimum:
+#### B.5.3 Example
 
-- `aid` — the KERI Autonomic Identifier of the Legal Entity vLEI credential subject,
-- `qvi` — the LEI of the Qualified vLEI Issuer that issued the credential,
-- `oobi` — one or more **OOBI (Out-Of-Band Introduction) URLs** through which a relying party can resolve KERI verification material for the AID.
+The [FAST Organization example](Organization-FastOrgExample.html) demonstrates an LEI with a vLEI attachment containing an empty JSON object as a structural placeholder. It is not a valid credential. An actual vLEI attachment requires credential data from the appropriate issuer.
 
-Verifiers MUST resolve the credential out of band via the KERI infrastructure. The FHIR resource is a *pointer*, not a substitute for the credential.
+### B.6 Delegation of Authority — Organization to Individual
 
-##### B.5.2.1 Healthcare-specific guidance: the organization-controlled OOBI
-
-For healthcare exchange, the OOBI URL SHOULD resolve to an endpoint that the organization itself controls — typically a path under the organization's primary domain. The recommended pattern is to publish the OOBI under a stable, well-known path:
-
-```
-https://{organization-domain}/.well-known/vlei/oobi
-```
-
-A `.well-known` path (per RFC 8615) is appropriate because it is a standardized, predictable location for service metadata that any relying party can find without prior coordination.
-
-Hosting the OOBI on infrastructure the organization controls delivers three benefits at once:
-
-1. **Self-sovereign verification anchor.** The organization, not a third party, is responsible for serving the KERI verification material. A relying party that trusts the organization's control of its primary domain (which it must already trust for TLS) can bootstrap vLEI verification from the same root.
-2. **Service-discovery touchpoint.** Because the path is on the organization's own domain, it can co-locate or link to other exchange-relevant metadata: FHIR `CapabilityStatement` endpoints, `well-known/smart-configuration`, UDAP metadata, supported networks, technical and trust contacts, and so on. The OOBI URL becomes a hub for "everything a relying party needs to engage in exchange with this organization."
-3. **Operational simplicity.** Key rotation, witness changes, or QVI changes are handled by updating the content served at the same well-known URL. FHIR `Organization` resources, directory listings, and downstream consumers do not need to be re-issued.
-
-Implementers SHOULD ensure that:
-
-- The OOBI URL uses HTTPS with a valid certificate.
-- The endpoint is highly available (it is on the verification critical path).
-- Content served at the OOBI URL is authoritative for the AID it represents and is kept in sync with the organization's KERI key state.
-- Where the same `.well-known` namespace is used to host other exchange metadata, those resources are clearly distinguished from the OOBI itself (e.g., different path segments under `/.well-known/vlei/`).
-
-##### B.5.2.2 Multiple OOBIs
-
-> **What is a witness?** In KERI, a *witness* is an independent service designated by the controller of an AID to observe that AID's Key Event Log (KEL) and counter-sign each event it sees, producing a **key event receipt**. Witnesses serve two purposes. First, they provide **independent attestation** that the controller's published KEL is the same history the witness observed — this is KERI's defence against *duplicity*, where a malicious controller could otherwise present different key histories to different verifiers. Second, they provide **availability**, since a verifier can fetch verification material from a witness even when the controller's own endpoint is unreachable. An organization typically designates a small set of witnesses (often 3–7) and specifies a witness *threshold* (for example, "any 2 of 3" or "any 5 of 7") that verifiers require before accepting a key event as confirmed. Witnesses are usually operated by independent parties — sometimes the QVI, sometimes dedicated witness operators — precisely so that no single party controls the historical record. For OOBI purposes, a witness endpoint is therefore both a *redundant route* to verification material and an *independent attestation* of the same key state.
-
-An organization MAY publish more than one OOBI URL — for example, one on its own domain and one or more provided by witness operators — for resilience and for independent attestation. The `oobi` extension cardinality is therefore `1..*`. Verifiers SHOULD be prepared to try alternate OOBIs if one is unreachable, and MUST require that all reachable OOBIs resolve to materially consistent KERI state for the same AID. Where the relying party's policy specifies a witness threshold, the verifier MUST confirm that threshold has been met before accepting a credential.
-
-#### B.5.3 Illustrative FSH
-
-The following FSH is illustrative only — it shows the shape of the slicing and extension; final names, URIs, and binding strength are deferred to the FAST Identity work group.
-
-```fsh
-// Identifier slice for the LEI on FHIR Organization
-Profile:        FASTOrganization
-Parent:         Organization
-Id:             fast-organization
-Title:          "FAST Organization"
-Description:    "Organization profile supporting LEI identification and optional vLEI verifiability."
-* identifier ^slicing.discriminator.type = #value
-* identifier ^slicing.discriminator.path = "system"
-* identifier ^slicing.rules = #open
-* identifier contains lei 0..1 MS and npi 0..1 MS and taxId 0..1
-* identifier[lei].system = "https://www.gleif.org/lei" (exactly)
-* identifier[lei].value 1..1 MS
-* identifier[lei].use = #official
-* identifier[lei].extension contains
-    OrgVleiAnchor named vleiAnchor 0..1 MS
-
-Extension:      OrgVleiAnchor
-Id:             org-vlei-anchor
-Title:          "Organization vLEI Anchor"
-Description:    "Pointer to the Legal Entity vLEI credential that verifies the LEI carried on this identifier slice. Verification is performed out of band via KERI. For healthcare exchange, at least one OOBI URL SHOULD resolve to an endpoint controlled by the organization itself, typically under /.well-known/vlei/oobi on the organization's primary domain."
-* extension contains
-    aid 1..1 MS and
-    qvi 0..1 MS and
-    oobi 1..* MS
-* extension[aid].value[x] only string
-* extension[aid].value[x] ^short = "KERI Autonomic Identifier (AID) of the Legal Entity vLEI subject"
-* extension[qvi].value[x] only Identifier
-* extension[qvi].value[x] ^short = "LEI of the Qualified vLEI Issuer that issued the credential"
-* extension[oobi].value[x] only url
-* extension[oobi].value[x] ^short = "OOBI URL for KERI verification (organization-controlled .well-known endpoint preferred for healthcare)"
-
-// Example
-Instance:       AcmeHealthOrganization
-InstanceOf:     FASTOrganization
-Title:          "Acme Health System"
-Usage:          #example
-* name = "Acme Health System"
-* identifier[lei].system = "https://www.gleif.org/lei"
-* identifier[lei].value = "549300ABCD1234567890"
-* identifier[lei].use = #official
-* identifier[lei].extension[vleiAnchor].extension[aid].valueString = "EAbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCd"
-* identifier[lei].extension[vleiAnchor].extension[qvi].valueIdentifier.system = "https://www.gleif.org/lei"
-* identifier[lei].extension[vleiAnchor].extension[qvi].valueIdentifier.value = "9876543210ZYXWVUTSRQ"
-// Primary OOBI: organization-controlled .well-known endpoint
-* identifier[lei].extension[vleiAnchor].extension[oobi][0].valueUrl = "https://acmehealth.example.org/.well-known/vlei/oobi"
-// Secondary OOBI (optional): witness operator endpoint, for resilience
-* identifier[lei].extension[vleiAnchor].extension[oobi][+].valueUrl = "https://oobi.example-witness.org/oobi/EAbCd.../witness/BWit..."
-```
-
-The example LEI value shown above is illustrative; production LEIs are governed by GLEIF and conform to ISO 17442.
-
-### B.6 Delegation of Authority — Organization to IAL2 Individual
-
-A central insight from the 9 April 2026 co-leads discussion is that delegation in healthcare is not primarily a *patient → caregiver* story; it is overwhelmingly an *organization → individual / vendor / system* story. This section profiles how an organization with a Legal Entity vLEI confers authority on an IAL2-assured individual, and how that delegation is conveyed to FHIR consumers.
+An organization may delegate authority to an individual, vendor, or system. The following illustrates a vLEI-based approach to an identity-assured individual, rather than a completed profile. The proposed SEDI identity anchor and role-credential mapping are described in [Practitioner and Organization Identity](practitioner-organization-identity.html).
 
 #### B.6.1 The Trust Stack
 
-The full delegation trust stack runs from the GLEIF root of trust to a specific transaction:
+An illustrative delegation trust stack connects GLEIF-rooted organizational evidence with independently established individual identity and a specific transaction:
 
 1. **GLEIF** — root of trust for the vLEI ecosystem.
 2. **Qualified vLEI Issuer (QVI)** — accredited by GLEIF to issue Legal Entity, OOR, and ECR credentials.
 3. **Legal Entity vLEI Credential** — anchors the organization (the LEI).
-4. **OOR or ECR credential** — issued by the organization (or its authorized issuer), binding a named individual to a role or engagement context.
-5. **IAL2 individual digital identity** — the individual's identity has been proofed to NIST SP 800-63A IAL2. The OOR/ECR credential binds this proofed identity to the organization and the role.
-6. **Authentication assertion (AAL2 or higher)** — the individual authenticates at the appropriate AAL when they act.
-7. **Transactional authority** — the relying party verifies the vLEI chain, the OOR/ECR scope, and the AAL of the session, and grants the requested action.
+4. **Role credential** — issued by the organization or an authorized issuer, potentially an OOR or ECR, binding an individual to a role or engagement context.
+5. **Individual digital identity** — independently proofed at the level required by the relying party. The proposed practitioner identity anchor is SEDI.
+6. **Authentication assertion** — the individual authenticates at the level required for the transaction.
+7. **Transactional authority** — the relying party verifies the applicable evidence and session, then evaluates the requested action against consent and access policy.
 
-The IAL2 layer is independent of the vLEI: **IAL2 establishes who the human is**; **the OOR/ECR establishes which organization that human is acting for, and in what capacity.** Both are required for high-trust transactions; neither is a substitute for the other.
+Identity proofing is independent of the vLEI: personal identity evidence and organizational role evidence answer different questions. Neither establishes the other or automatically authorizes a request.
 
 #### B.6.2 OOR vs. ECR — Choosing the Right Credential
 
@@ -214,17 +107,17 @@ The IAL2 layer is independent of the vLEI: **IAL2 establishes who the human is**
 | When to require | Board attestations, public regulatory filings, signed corporate disclosures | Day-to-day transactional authority across FHIR APIs, TEFCA exchange, payer-provider workflows |
 {: .grid}
 
-For most FAST FHIR use cases, the **ECR is the operative credential**. OORs are useful for high-formality attestations.
+An ECR may be useful for an engagement context, while OORs address official organizational roles. The practitioner credential profile and the use of these credential types remain under discussion.
 
-#### B.6.3 IAL2 Anchoring
+#### B.6.3 Identity Assurance
 
-The OOR/ECR credential binds the *individual subject identifier* (e.g., a KERI AID controlled by the individual, or another resolvable identifier) to the organization. The IAL2 identity proofing process — and the chosen identity provider — sit *underneath* this binding. This IG does not prescribe a specific IdP. It does require that:
+An OOR/ECR credential can bind an *individual subject identifier* to an organizational role. The individual identity proofing process is separate from this binding. The following are illustrative assurance considerations, not newly agreed practitioner credential requirements:
 
-- The individual's identifier in the OOR/ECR credential resolves to an identity proofed to **at least IAL2**.
-- The session in which the credential is exercised is authenticated to **at least AAL2**.
-- The relying party verifies *both* the vLEI credential chain (organizational + role) *and* the IAL2/AAL2 properties of the underlying identity assertion.
+- The relying party assesses the identity proofing assurance required by its policy.
+- The session in which the credential is exercised is authenticated at the assurance level required by its policy.
+- The relying party verifies both the applicable organizational and role evidence and the assurance of the underlying identity and authentication.
 
-FHIR profiling of the OOR/ECR-to-`PractitionerRole` mapping is companion guidance to this document and is referenced from the `Practitioner` and `PractitionerRole` profiles.
+FHIR profiling of a role credential to `PractitionerRole`, including whether OOR/ECR is appropriate, remains to be specified.
 
 ### B.7 Alignment with UDAP and the FAST Security IG
 
@@ -241,12 +134,12 @@ It does **not** by itself establish that the legal entity behind the client is w
 
 #### B.7.2 What the vLEI Adds
 
-A Legal Entity vLEI Credential, presented alongside or referenced from the X.509-based UDAP credential, anchors the client to a **globally recognized legal entity** under a single root of trust (GLEIF) that crosses network boundaries.
+A Legal Entity vLEI Credential can provide evidence of legal-entity identity alongside X.509-based UDAP credentials. A relying party still needs to verify the credential, establish its relationship to the client, and apply its own trust policy.
 
 Two integration patterns are anticipated for FAST Security:
 
-1. **Side-by-side.** The X.509 certificate continues to authenticate the OAuth client; the relying party additionally resolves a Legal Entity vLEI credential (via the `org-vlei-anchor` extension on the corresponding `Organization` resource, or via a JWT claim) to confirm the legal entity. This is the lower-disruption path and is the expected near-term posture.
-2. **vLEI-native.** The OAuth client's authentication itself is mediated by KERI/ACDC primitives — for example, a software statement signed by a key chained from the Legal Entity vLEI. This is the direction enabled by the FAST Security ↔ HealthKeri integration noted in the 9 April call, and is expected to mature alongside the vLEI tooling ecosystem.
+1. **Side-by-side.** The X.509 certificate authenticates the OAuth client; the relying party also verifies a Legal Entity vLEI credential and its binding to that client. An `Organization` LEI identifier may carry the credential as an attachment, but transaction transport and binding are not specified here.
+2. **vLEI-native.** Authentication using KERI/ACDC primitives is a possible future integration approach, but no such OAuth or UDAP transaction profile is defined here.
 
 ##### B.7.2.1 Why this matters: durability across PKI lifecycle events
 
@@ -254,15 +147,14 @@ A practical motivation for layering the vLEI under UDAP is that vLEI-based legal
 
 | Event | Effect on X.509 / UDAP identity | Effect on vLEI legal-entity identity |
 |---|---|---|
-| Joining a new network with a different CA trust list | Re-issue or re-cross-certify; re-register UDAP client | None — the vLEI is recognized by every ecosystem rooted in GLEIF |
-| Certificate routine rotation (1–2 yr cycle) | Every artifact bound to the old cert subject/thumbprint must be updated | None — AID is stable; the KEL records the rotation, no downstream re-issuance |
-| Key compromise / emergency rotation | Cert revoked; new cert issued; downstream systems must trust the new cert | KERI rotation event recorded in the KEL; AID and vLEI remain valid |
-| CA distrust / root program change | All certs under that CA must be replaced; trust paths break until reissued | Verification path runs through GLEIF/KERI, not X.509 — unaffected |
-| Organization changes its TLS provider | New cert from a different CA; counterparty trust must be re-established | None — vLEI is independent of the TLS provider |
-| Organization changes its OAuth client implementation | New `client_id`, new software statement, new dynamic registration | Same vLEI references the same legal entity; only the client-auth layer is rebuilt |
+| Joining a network with a different CA trust list | Client registration and trust may need updating. | Acceptance of vLEI evidence depends on that network's policy. |
+| Routine certificate rotation | Certificate-bound artifacts may need updating. | The legal entity and its KERI identifier can remain the same; credential status and bindings still need verification. |
+| Key compromise | Revocation and recovery may be necessary. | The effect on keys, credentials, and downstream trust depends on the compromise and recovery policy. |
+| CA distrust or TLS provider change | TLS or client authentication may need remediation. | The legal-entity identifier remains distinct from the TLS certificate; availability and acceptance of evidence still matter. |
+| OAuth client implementation change | Client registration or software statements may need updating. | The new client must be bound to the organization using evidence accepted by the relying party. |
 {: .grid}
 
-Operationally, this means the vLEI gives healthcare organizations an identity layer that **outlives the certs and CAs underneath it**. UDAP keeps doing what UDAP does well at the channel and client-auth layers; the vLEI provides continuity at the legal-entity layer. For long-lived FHIR exchange relationships — which is most of healthcare — that continuity is a substantial reduction in operational and audit burden.
+The LEI and a KERI identifier can provide continuity independent of a particular TLS certificate. A vLEI credential may nevertheless expire or be revoked, and each relying party must assess current status and trust.
 
 #### B.7.3 Authorization-Time Mapping
 
@@ -273,7 +165,7 @@ When a relying party processes an OAuth/UDAP request:
 | TLS | Is the channel authentic and confidential? | Server X.509 cert |
 | OAuth client auth | Which registered client is this? | UDAP / X.509 client cert / private_key_jwt |
 | **Legal entity** | **Which legal entity is behind this client?** | **Legal Entity vLEI** |
-| **Acting individual** | **Which proofed person is making this request, and on whose behalf?** | **OOR / ECR + IAL2/AAL2 assertion** |
+| **Acting individual** | **Which proofed person is making this request, and on whose behalf?** | **Personal identity, authentication, and role evidence appropriate to the trust framework** |
 | Authorization | What is this combination allowed to do? | Scopes, purpose-of-use, network policy |
 {: .grid}
 
@@ -281,7 +173,7 @@ Profiling each layer is the responsibility of the IG that owns it. The **legal e
 
 ### B.8 Use Case Walkthroughs
 
-This section walks through five relationship patterns — the four flagged in the 9 April 2026 co-leads call (action item 10.A) plus an emerging **Organization ↔ AI Agent** pattern that healthcare implementations are encountering with increasing frequency — and shows how the LEI/vLEI profiling guidance applies to each. Every walkthrough follows the same template — *Scenario, Parties, Identity needs, Credentials, FHIR conveyance, Decision (LEI / vLEI), Notes* — so that implementers can compare patterns side-by-side.
+This section illustrates five relationship patterns. The credentials and assurance levels in these examples are possibilities, not requirements that every participant use vLEI, an ECR, or a particular assurance level. Trust frameworks determine which evidence is accepted.
 
 A summary at the end (§B.8.6) consolidates the credential picture across all five.
 
@@ -291,24 +183,24 @@ A summary at the end (§B.8.6) consolidates the credential picture across all fi
 
 **Parties.**
 - *Organization* — e.g., Acme Health System, a hospital, clinic, or group practice (the legal entity).
-- *Provider* — an individual clinician (physician, nurse practitioner, etc.) with IAL2-proofed digital identity.
+- *Provider* — an individual clinician (physician, nurse practitioner, etc.) with an identity proofed to the assurance level required by the relying party.
 
 **Identity needs.**
-- The organization must be globally identifiable (LEI) and, for any transactional or attestational interaction, cryptographically authenticatable (Legal Entity vLEI).
-- The provider must be IAL2-proofed.
+- The organization needs an identifiable and verifiable identity, potentially using LEI/vLEI.
+- The provider needs an identity proofed to the assurance level required by the relying party.
 - The *binding* between provider and organization, including the role/specialty under which the provider acts, must be verifiable.
 
-**Credentials required.**
-- *Legal Entity vLEI Credential* — issued to the Organization.
-- *ECR credential* — issued by the Organization to the provider, encoding the engagement context (e.g., "attending physician," "telehealth-authorized clinician for X service line"). OOR is generally not the right fit because clinical roles are not in the ISO 5009 corporate-role taxonomy.
-- The provider's identity in the ECR resolves to an **IAL2-proofed** identifier; sessions in which the provider acts use **AAL2 or higher** authentication.
+**Illustrative credentials.**
+- *Legal Entity vLEI Credential* — may provide evidence about the Organization.
+- *Role credential* — may encode the provider's engagement context (e.g., "attending physician" or "telehealth-authorized clinician for X service line"). Whether an ECR is suitable is an open question.
+- Separate personal identity and professional license evidence can establish the provider's identity and qualifications, as required by the relying party.
 
 **FHIR conveyance.**
-- `Organization` profile (FAST) carrying the LEI in `identifier[lei]` and an `org-vlei-anchor` extension pointing to the Legal Entity vLEI.
-- `Practitioner` profile carrying the provider's identifiers (NPI, etc.) and a reference (via FAST Identity companion guidance) to the OOR/ECR credential anchor.
-- `PractitionerRole` linking `Practitioner` to `Organization`, with role/specialty coded as today, plus a verifiable-credential pointer that lets a relying party check the ECR.
+- `Organization` can carry the organization's LEI in `identifier`.
+- `Practitioner` can carry the practitioner's personal identifiers, including a SEDI identifier where applicable.
+- `PractitionerRole` links `Practitioner` to `Organization` and can describe the role and specialty. A credential pointer, its format, and any accompanying profiles are not yet specified.
 
-**Decision.** **vLEI required** for the organization in any transactional context (matrix rows 5–10). **LEI alone is sufficient** when only listing the organization in a directory or static reference data (rows 1–4).
+**Decision.** The appropriate organizational evidence and practitioner role credential depend on the trust framework and remain under discussion. An LEI alone does not authenticate the organization.
 
 **Notes.** This use case is the closest analogue to the existing FHIR `Practitioner ↔ PractitionerRole ↔ Organization` pattern. The vLEI does not invent new constructs; it adds *verifiability* to the join. A directory consumer that previously trusted the directory itself can now independently verify the organization and the provider-to-organization binding.
 
@@ -325,21 +217,20 @@ A summary at the end (§B.8.6) consolidates the credential picture across all fi
 - The vendor (or specific personnel inside the vendor) must be able to *prove* it is acting under the payer's delegated authority for a specific scope, and only that scope.
 - A relying party (e.g., a provider organization or a regulator) must be able to verify both who the vendor is *and* what the payer authorized them to do.
 
-**Credentials required.**
-- *Legal Entity vLEI Credential* — issued to the payer.
-- *Legal Entity vLEI Credential* — issued to the vendor.
-- *ECR credential* — issued **by the payer** to the vendor (as a system actor) and/or to specific named individuals at the vendor, encoding the engagement context: "authorized to submit prior authorization decisions on behalf of this payer," "authorized to query member roster for quality measurement," etc.
+**Illustrative evidence.**
+- Legal Entity vLEI credentials may provide evidence about the payer and vendor.
+- Separate delegation evidence can express which actions the payer authorized the vendor or its personnel to perform. The appropriate credential type and subject depend on the trust framework.
 
 **FHIR conveyance.**
-- Two `Organization` resources, each carrying its own LEI and vLEI anchor.
+- Two `Organization` resources, each carrying its own LEI and, when available, a vLEI attachment on that LEI identifier.
 - Where the vendor "operates on behalf of" the payer for a transaction, this can be conveyed by:
-  - An OAuth/UDAP assertion that carries the ECR reference (issuer = payer LEI, subject = vendor or vendor's individual, scope = engagement context); and/or
-  - A FAST Identity-defined extension on the relevant resource (e.g., `Provenance.agent.onBehalfOf`) referencing the payer Organization.
-- `Provenance` is the natural FHIR carrier for "this assertion was made by *X* on behalf of *Y*" and SHOULD be used for transactions where attribution must survive later dispute (matrix row 10).
+  - An OAuth/UDAP assertion carrying delegation information, where a transaction profile defines its format and binding; and/or
+  - The base FHIR `Provenance.agent.onBehalfOf` element referencing the payer Organization.
+- `Provenance` can record that an assertion was made by *X* on behalf of *Y*, subject to the applicable transaction profile.
 
-**Decision.** **vLEI required** for both parties. The defining feature of this use case is delegation across legal-entity boundaries; the LEI alone cannot represent that delegation.
+**Decision.** The LEI alone cannot represent delegation; the relying party evaluates identity and delegation evidence under its trust framework.
 
-**Notes.** This is structurally an *organization-to-organization* delegation. The ECR pattern still applies — ECRs can be issued to a system or to a person at the delegated organization. The relying party's verification logic must walk *both* chains: the vendor's own vLEI (to know who the vendor is) and the ECR (to know what the payer authorized them to do).
+**Notes.** This is an *organization-to-organization* delegation. Verifying one organization's identity does not establish that another organization has delegated authority to it.
 
 #### B.8.3 Organization ↔ IT Vendor
 
@@ -354,20 +245,19 @@ A summary at the end (§B.8.6) consolidates the credential picture across all fi
 - The IT vendor's own identity must also be discoverable, for accountability and incident response.
 - The delegation scope ("operate the FHIR API on behalf of this organization") must be verifiable.
 
-**Credentials required.**
-- *Legal Entity vLEI Credential* — issued to the healthcare organization.
-- *Legal Entity vLEI Credential* — issued to the IT vendor.
-- *ECR credential* — issued by the healthcare organization to the IT vendor for the specific engagement context (e.g., "operates FHIR R4 API on behalf of this organization," "publishes directory data on behalf of this organization").
+**Illustrative evidence.**
+- Legal Entity vLEI credentials may provide evidence about the healthcare organization and IT vendor.
+- Separate delegation evidence can describe the IT vendor's authorized scope, such as operating a FHIR API on behalf of the healthcare organization.
 
 **FHIR conveyance.**
-- API responses populate `Organization.identifier` with the healthcare organization's LEI and the `org-vlei-anchor` extension, *not* the IT vendor's.
+- API responses can populate `Organization.identifier` with the healthcare organization's own LEI and optional vLEI attachment, not the IT vendor's LEI.
 - The `managingOrganization` pattern in FHIR (e.g., `Patient.managingOrganization`, `Practitioner.qualification.issuer`) continues to refer to the healthcare organization.
-- At the OAuth/UDAP layer, the *client* presented to the authorization server may legitimately be the IT vendor; the **legal entity** layer (§B.7.3) resolves to the healthcare organization via the ECR. This is the canonical "side-by-side" pattern in §B.7.2(1).
+- At the OAuth/UDAP layer, the *client* may be the IT vendor. Evidence is needed to bind that client to the healthcare organization and its delegated scope; the transaction mechanism is not defined here.
 - `Provenance.agent` may carry both the IT vendor (as the operating agent) and the healthcare organization (as the legal-entity principal) when transactional attribution is required.
 
-**Decision.** **vLEI required** for both parties. The whole point of this use case is that endpoint trust (TLS / X.509) does not by itself answer "*whose* data is this?" — the vLEI does.
+**Decision.** Endpoint trust alone does not necessarily establish whose data is being served or the vendor's authority. The trust framework determines acceptable organizational and delegation evidence.
 
-**Notes.** This is the use case where the failure mode of "endpoint trust ≠ entity trust" (§B.7.1) is most visible. Today, relying parties often infer the legal entity from the cert subject or the OAuth client name. With the vLEI, that inference becomes a verifiable claim. This pattern also generalizes to subcontracting chains (IT Vendor → Subcontractor) by issuing nested ECRs, though such chains should be kept short for auditability.
+**Notes.** This use case illustrates the distinction between endpoint trust and entity trust (§B.7.1). A verified credential can contribute evidence, but it does not by itself establish the client's delegated authority.
 
 #### B.8.4 Organization ↔ Delegate (Administrative Staff)
 
@@ -375,28 +265,28 @@ A summary at the end (§B.8.6) consolidates the credential picture across all fi
 
 **Parties.**
 - *Organization* — e.g., a hospital or payer.
-- *Delegate (individual)* — an administrative staff member, IAL2-proofed.
+- *Delegate (individual)* — an administrative staff member whose identity is proofed as required by the relying party.
 
 **Identity needs.**
-- The organization must be verifiable (Legal Entity vLEI).
-- The delegate must be IAL2-proofed.
+- The organization's identity needs to be verifiable under the applicable trust framework.
+- The delegate's identity and authentication need the assurance required by that framework.
 - The delegate's authority — *which* administrative actions, in *what* engagement context, with *what* limits — must be verifiable and revocable.
 
-**Credentials required.**
-- *Legal Entity vLEI Credential* — issued to the organization.
-- *ECR credential* — issued by the organization to the delegate. The role label is organization-defined (e.g., "Provider Directory Administrator," "Authorized Claims Submitter," "Endpoint Metadata Manager"). ECR is the right choice precisely because these are not ISO 5009 roles.
-- The delegate's identifier in the ECR resolves to an **IAL2** identity; sessions use **AAL2** or higher.
+**Illustrative evidence.**
+- A Legal Entity vLEI credential may provide evidence about the organization.
+- A separate role credential may describe the delegate's role and scope, such as "Provider Directory Administrator" or "Authorized Claims Submitter."
+- Personal identity and session authentication are assessed separately at the applicable assurance levels.
 
 **FHIR conveyance.**
-- The administrative delegate is often *not* appropriately modeled as a `Practitioner` (they are not delivering care). Options:
+- The appropriate representation of an administrative delegate depends on the workflow. Options:
   - `RelatedPerson` is awkward; it is patient-anchored.
   - A `Person` resource linked into a workflow context is one possibility.
   - For directory and registry use cases, FAST Identity may need to define or reuse a non-clinical agent profile. This is flagged in §B.9.
-- For audit and attribution, `Provenance.agent.who` SHOULD reference whatever resource represents the delegate, with `Provenance.agent.onBehalfOf` referencing the `Organization` and a credential pointer to the ECR.
+- For audit and attribution, `Provenance.agent.who` can identify the delegate and `Provenance.agent.onBehalfOf` can reference the `Organization`. Credential transport is not defined here.
 
-**Decision.** **vLEI required.** Administrative actions on behalf of an organization are exactly the kind of "the relying party will want a cryptographic record of who actually made this assertion" use case the matrix is designed to flag.
+**Decision.** Administrative actions require an applicable identity, role, and authorization decision. A vLEI can contribute organizational evidence.
 
-**Notes.** This use case exposes a real FHIR gap: the platform's role-binding constructs are clinician-centric, but a large fraction of organizational accountability lives with non-clinical staff. The vLEI ECR mechanism does not solve that gap on its own, but it gives FAST Identity a clean mechanism for conveying authority *outside* the `Practitioner` graph, which can then be linked to whichever FHIR construct best represents the delegate.
+**Notes.** Non-clinical staff can act on behalf of an organization. Identity and role representations need to match the specific workflow.
 
 #### B.8.5 Organization ↔ AI Agent
 
@@ -404,47 +294,45 @@ A summary at the end (§B.8.6) consolidates the credential picture across all fi
 
 **Parties.**
 - *Organization* — the legal entity that has deployed the AI agent and is accountable for its actions (e.g., a hospital, payer, vendor).
-- *AI Agent* — a software system identified by its own KERI AID, with its controlling keys managed under the organization's governance.
+- *AI Agent* — a software system identified and managed under the organization's governance.
 
 **Identity needs.**
-- The organization must be verifiable (Legal Entity vLEI).
-- The AI agent must have a stable, cryptographically verifiable identity of its own — typically a KERI AID — so that every signed action is attributable to the same agent over time, and so that agent identity persists across model updates and deployments.
+- The organization needs to be identifiable and verifiable under the applicable trust framework.
+- The agent needs an identity and authentication mechanism appropriate to the workflow.
 - The agent's authority — *which* actions, *on whose behalf*, *in what context*, *with what guardrails* — must be verifiable, scoped, and revocable.
 - Attribution must be unambiguous: actions by the agent are attributable to the agent itself (not generically to "an agent of the organization") *and*, through the credential chain, to the authorizing organization.
 
-**Credentials required.**
-- *Legal Entity vLEI Credential* — issued to the organization.
-- *ECR credential* — issued by the organization to the agent (subject = agent's AID), encoding the engagement context (e.g., "authorized to draft clinical documentation," "authorized to submit prior authorization requests on behalf of this organization for in-network providers"). ECR is the right credential type — OOR does not apply because agents are neither natural persons nor occupants of ISO 5009 corporate roles.
-- *Optional agent attestation credentials*, chained from the ECR, that describe the agent itself — for example, model identity and version, evaluation results, intended scope of use, and any oversight or human-co-sign requirements. Standardization of these attestations is an emerging area and is flagged as an open question (see §B.9).
-- *Human co-signing requirement, where regulated.* For actions that require human accountability (e.g., final clinical decisions, executed claims approvals), the agent's ECR SHOULD require co-presentation with a human's OOR or ECR carrying appropriate authority, so that the relying party can enforce policy by inspecting credentials rather than maintaining out-of-band rules.
+**Illustrative evidence.**
+- A Legal Entity vLEI credential may provide evidence about the organization.
+- Separate agent identity, delegated authority, and optional attestation evidence can describe the agent and its allowed scope. This guide does not establish that an ECR is appropriate for a software agent.
+- Where human review or co-signing is required, the workflow and policy must establish the responsible person's authority separately.
 
 **FHIR conveyance.**
 - The AI agent does not fit `Practitioner` (it is not delivering care). Candidate FHIR carriers:
   - `Device` is the closest existing fit for a software agent acting in healthcare workflows; `Device.identifier` can carry the agent's AID and `Device.owner` can reference the `Organization`.
   - A FAST Identity non-clinical agent profile (the same gap raised in §B.8.4 for administrative staff) MAY be more appropriate for orchestration agents whose scope exceeds a single device's traditional remit. This is flagged in §B.9.
-- For attribution, `Provenance.agent` SHOULD record: `agent.who` referencing the agent's resource representation; `agent.type` (or an extension) distinguishing software / AI agents from human actors; `agent.onBehalfOf` referencing the `Organization`; and a pointer to the agent's ECR credential anchor.
-- For regulated actions requiring human co-sign, `Provenance.agent` MAY include both the AI agent and the responsible human, each with their own credential pointers — recording that the action was prepared by the agent and authorized by the human.
+- For attribution, `Provenance.agent` can identify the agent and the organization on whose behalf it acted. Credential transport is not specified here.
+- Where appropriate, `Provenance.agent` can include both the agent and the responsible human.
 
-**Decision.** **vLEI required.** The whole purpose of this use case is to make AI-agent actions attributable, scoped, and revocable. None of those properties is achievable with the LEI alone; all of them depend on a verifiable credential.
+**Decision.** The LEI alone does not establish an agent's identity or authority. Appropriate evidence and controls depend on the trust framework.
 
-**Notes.** This use case is structurally similar to Org ↔ IT Vendor delegation (a non-human system actor authorized via ECR) but with three healthcare-specific tightening factors: (1) ECR scopes for AI agents SHOULD be **narrower and more frequently revisited** than for IT vendors, because agent capabilities and risk profiles evolve as models change; (2) **provenance is mandatory, not optional** — every regulated agent action SHOULD be recorded with full credential attribution, both for accountability and to enable later dispute resolution; and (3) agent ECRs SHOULD encode any **oversight or human-co-sign requirements** as part of the credential's scope, so that those requirements travel with the credential and are enforceable by any relying party. Agent-to-agent delegation chains MAY be expressed via nested ECRs (analogous to subcontracting in §B.8.3), but SHOULD be kept short for auditability.
+**Notes.** The agent's permitted actions, oversight, and attribution should be considered independently of organizational identity.
 
 #### B.8.6 Cross-Use-Case Summary
 
 | Aspect | Provider ↔ Organization | Payer ↔ Vendor | Org ↔ IT Vendor | Org ↔ Delegate | Org ↔ AI Agent |
 |---|---|---|---|---|---|
 | Number of legal entities | 1 (org) + 1 individual | 2 (payer, vendor) | 2 (org, IT vendor) | 1 (org) + 1 individual | 1 (org) + 1 software agent |
-| Org-level credential | Legal Entity vLEI (org) | Legal Entity vLEI (both) | Legal Entity vLEI (both) | Legal Entity vLEI (org) | Legal Entity vLEI (org) |
-| Person/system credential | ECR (clinical role) | ECR (transactional auth) | ECR (operational scope) | ECR (administrative scope) | ECR (scoped agent authority) + optional agent attestations |
-| OOR plausible? | No (not in ISO 5009) | Rarely (e.g., signing officer) | Rarely | For a few signing roles | No (agent is not a natural person) |
-| IAL2 individual involved? | Yes | Yes (often) | Sometimes (system actor possible) | Yes | Not for the agent itself; human IAL2 required for co-sign on regulated actions |
+| Example org-level evidence | Legal Entity vLEI (org) | Legal Entity vLEI (both) | Legal Entity vLEI (both) | Legal Entity vLEI (org) | Legal Entity vLEI (org) |
+| Person/system evidence | Personal identity and role | Delegation | Delegation | Personal identity and role | Agent identity and delegated scope |
+| Individual assurance | Per trust framework | When an individual acts | When an individual acts | Per trust framework | Applies to a human acting or co-signing, not the software itself |
 | Primary FHIR carrier | `Practitioner` + `PractitionerRole` | `Organization` (×2) + `Provenance` | `Organization` (×2) + `Provenance` | Non-clinical agent + `Provenance` | `Device` or non-clinical agent profile + `Provenance` |
-| LEI sufficient anywhere? | Directory listings only | Directory listings only | Directory listings only | Directory listings only | Directory listings only |
-| vLEI required for action? | Yes | Yes | Yes | Yes | Yes |
+| LEI establishes authority? | No | No | No | No | No |
+| vLEI required for action? | Per trust framework | Per trust framework | Per trust framework | Per trust framework | Per trust framework |
 | Defining trust gap closed | Provider-to-org binding | Cross-entity delegation | Endpoint trust ≠ entity trust | Non-clinical accountability | Attribution and scoping of autonomous AI actions |
 {: .grid}
 
-The pattern across all five is the same: **LEI is enough for static reference; vLEI is required as soon as anyone — or anything — *acts*.**
+Across all five, an LEI identifies a legal entity but does not by itself authenticate an actor or establish delegated authority.
 
 ### B.9 Open Questions and Next Steps
 
@@ -454,7 +342,7 @@ The following items are flagged for resolution before the LEI/vLEI guidance leav
 2. **vLEI structural detail (10.D, deepening).** A companion explainer comparing the vLEI's structure and verification model to X.509 chains and OAuth assertions is needed for implementer audiences. §A.4 begins this work; a longer technical note is in scope for the next iteration.
 3. **Healthcare relevance of vLEI attributes.** Not all attributes of OOR/ECR credentials are useful in clinical FHIR exchange. The work group will identify which attributes are essential, which are optional, and which should be excluded from FHIR-conveyed metadata to avoid overloading the identity layer with clinical semantics.
 4. **Identifier system URI and `IDTYPE` code.** The canonical `Organization.identifier.system` URI for LEI is widely cited as `https://www.gleif.org/lei`; this should be confirmed against current GLEIF guidance and registered as appropriate.
-5. **Extension finalization.** The `org-vlei-anchor` extension shape (§B.5.2) is a working sketch and will be finalized in coordination with FAST Security.
+5. **Credential exchange.** How an attached vLEI is conveyed or bound to an OAuth or UDAP transaction is distinct from its representation in FHIR.
 6. **Conformance language.** As adoption matures, the matrix in §B.4.1 should be re-expressed as SHALL / SHOULD statements bound to specific use case profiles.
 7. **Non-clinical agent profile (raised by §B.8.4 and §B.8.5).** FAST Identity should decide whether to define a profile (or reuse `Person`, `Device`, or a custom resource pattern) for non-clinical actors that do not fit `Practitioner` — both human administrative delegates and software / AI agents acting on behalf of an organization.
 8. **Provenance integration (raised by §B.8.2, §B.8.3, and §B.8.5).** Confirm and document the canonical use of `Provenance` to carry vLEI credential anchors for cross-entity delegation, IT-vendor scenarios, and AI-agent actions (including the multi-agent record needed when a regulated action requires human co-sign on top of an AI-prepared transaction).

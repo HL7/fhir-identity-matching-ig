@@ -1,6 +1,8 @@
 
 This primer addresses the educational gap identified in the FAST Identity co-leads call of 9 April 2026: implementers and stakeholders need a clear, plain-language explanation of the LEI and vLEI before the profiling guidance will land. It is intentionally written for readers who are familiar with FHIR and healthcare identity, but who have not previously encountered the GLEIF ecosystem.
 
+For the proposed separation between patient identity and practitioner/organization identity, and the relationship of SEDI, ACDC, KERI, and vLEI, see [Practitioner and Organization Identity](practitioner-organization-identity.html). An LEI identifies an eligible legal entity; it is not the personal SEDI identifier or the patient's Golden Identifier. Credential validation and status checks remain necessary.
+
 ### A.1 What is an LEI?
 
 The **Legal Entity Identifier (LEI)** is a 20-character alphanumeric code, defined by ISO 17442, that uniquely identifies a legal entity participating in a financial or business transaction. LEIs are issued by Local Operating Units (LOUs) accredited by the **Global Legal Entity Identifier Foundation (GLEIF)**. Each LEI is associated with a public **Level 1 record** (who is who: legal name, jurisdiction, registered address) and a **Level 2 record** (who owns whom: parent and ultimate parent relationships).
@@ -9,18 +11,18 @@ In short: an LEI is a *globally unique, openly searchable identifier* for a lega
 
 ### A.2 What is a vLEI?
 
-The **verifiable LEI (vLEI)** is the GLEIF ecosystem's cryptographic, machine-verifiable counterpart to the LEI. Where an LEI is a string in a public registry, a vLEI is a **verifiable credential** that an organization (or a person acting on behalf of an organization) can present — and that any relying party can validate — without contacting the issuer in real time.
+The **verifiable LEI (vLEI)** is the GLEIF ecosystem's cryptographic, machine-verifiable counterpart to the LEI. Where an LEI is a string in a public registry, a vLEI is a **verifiable credential** that an organization (or a person acting on its behalf) can present. Validation requires appropriate trust, verification material, and sufficiently current status information; whether the issuer must be contacted depends on the verification method and policy.
 
-> **Mental model for a healthcare audience.** *The vLEI is to organizations what a "Golden Identifier" is to patients.* In patient identity, a Golden Identifier is the high-trust, reconciled, single source of truth for who a patient is, against which lower-quality identifiers can be matched and resolved. A vLEI plays the same role for a legal entity: it is the high-trust, cryptographically verifiable, reconciled organizational identity to which any number of network-specific, payer-specific, or directory-specific identifiers can be linked. Once you treat the vLEI as the organizational Golden Identifier, every other organizational identifier in the ecosystem becomes a *reference* to it rather than an independent claim of identity.
+> **Mental model for a healthcare audience.** A Golden Patient Identifier identifies a patient for matching. An LEI identifies an eligible legal entity, while a vLEI is a verifiable credential containing assertions about that entity or a role associated with it. These serve different subjects and purposes and are not interchangeable. Other identifiers can be associated with an organization when the association is established; they do not automatically become references to a vLEI.
 
 A vLEI rests on two open standards:
 
 - **KERI (Key Event Receipt Infrastructure)** — a self-certifying, decentralized identifier and key-management protocol. KERI separates an entity's cryptographic identifier — an **Autonomic Identifier (AID)** — from any specific registry, ledger, or certificate authority.
 - **ACDC (Authentic Chained Data Containers)** — the credential format. ACDCs carry signed claims, can be chained to upstream issuing credentials, and support selective disclosure.
 
-> **What is an AID?** An **AID (Autonomic Identifier)** is the cryptographic identifier that names a vLEI subject — for example, a legal entity, a QVI, or an individual role-holder. It is *self-certifying*: the AID string is mathematically derived from the keys that control it, so the identifier itself is the proof of who controls it. No central registry has to vouch for it. KERI then maintains a tamper-evident **Key Event Log (KEL)** that records every key rotation, witness change, or controller change for the AID. The crucial property for healthcare exchange is that **the AID stays the same across all of those events** — keys can rotate, witnesses can be replaced, X.509 certificates underneath can expire and be reissued, but the organization's AID, and therefore its verifiable identity, remains stable.
+> **What is an AID?** An **AID (Autonomic Identifier)** is a self-certifying identifier used in KERI, for example for a legal entity, QVI, or individual role-holder. A verifier uses the associated **Key Event Log (KEL)** and cryptographic evidence to establish key state and control; the identifier string alone does not prove who is presenting it or bind it to a real-world identity. An AID can remain stable across key rotations, but a verifier must still assess current credential status and trust.
 
-A vLEI credential also carries one or more **Out-Of-Band Introduction (OOBI) URLs** — these are how a relying party bootstraps verification of the credential's KERI key state. In a healthcare context, an OOBI URL SHOULD point to an endpoint that the organization itself controls (typically under a `.well-known` path on the organization's primary domain). This serves two purposes at once: it is the *verification anchor* for the vLEI, and it can simultaneously act as an *informational discovery endpoint* — for example, advertising the organization's FHIR exchange capabilities, supported networks, endpoint metadata, or trust contacts. The OOBI thus does double duty as a cryptographic verification handle and as a service-discovery touchpoint, which is uniquely useful for healthcare exchange. (The mechanics of this pattern, including how the OOBI URL is conveyed in a FHIR `Organization` resource, are profiled in §B.5.2.)
+An **Out-Of-Band Introduction (OOBI)** can help a relying party discover KERI verification material. An OOBI is not itself proof of a credential's validity or a substitute for checking credential status. The [profiling page](LEI_vLEI_Profiling.html) describes the vLEI attachment on the LEI identifier; it does not prescribe an OOBI location or a FHIR discovery extension.
 
 Three types of credentials matter for organizational identity:
 
@@ -28,7 +30,7 @@ Three types of credentials matter for organizational identity:
 2. **Official Organizational Role (OOR) credential** — binds a named individual to the legal entity in a publicly recognized role (e.g., CEO, CFO, Compliance Officer). The role taxonomy is anchored in ISO 5009.
 3. **Engagement Context Role (ECR) credential** — binds a named individual to the legal entity for a specific *engagement context* — e.g., "authorized to submit prior authorization requests on behalf of this organization," or "authorized signatory for regulatory filings." ECRs are defined by the issuing organization itself.
 
-Every vLEI credential carries a cryptographic chain of issuance back through a **Qualified vLEI Issuer (QVI)** to **GLEIF as the root of trust**. A relying party verifies the chain end-to-end; the credential proves both *what* it asserts and *who* is entitled to assert it.
+The vLEI ecosystem uses a chain of credentials and issuance authority rooted in **GLEIF**, including a **Qualified vLEI Issuer (QVI)**. A relying party verifies the relevant chain, subject, and current status and applies its own trust policy.
 
 ### A.3 Why does it matter for healthcare?
 
@@ -73,11 +75,11 @@ Existing healthcare patterns continue to work — the LEI/vLEI layer sits *under
 
 A particular strength of the vLEI in healthcare is that an organization's verifiable identity remains valid *across* trust boundaries and *through* the lifecycle events that disrupt PKI-based identity today. Three properties matter most:
 
-- **One identity across networks.** PKI trust is rooted in CAs, and each network (TEFCA, CMS Aligned Networks, payer networks, vendor ecosystems) typically maintains its own trust list. An organization can find itself re-vetted, re-listed, or re-credentialed for each network it joins — and a single legal entity ends up with multiple, network-specific PKI identities that have to be reconciled. A vLEI is rooted in **GLEIF**, which is recognized in every ecosystem the organization touches. Adding a new network or counter-party does not require re-issuing the organization's identity; the same vLEI is presented and verified the same way everywhere.
+- **Identity across networks.** A legal entity can use the same LEI and present vLEI evidence in multiple networks, but each network determines whether it accepts the evidence and what additional onboarding or verification it requires.
 
-- **Persistence through certificate rotation and expiry.** X.509 certificates expire, are reissued, are revoked, and are sometimes re-rooted at different CAs. Every one of those events disrupts artifacts that bind to the old certificate — UDAP dynamic client registrations, signed software statements, mTLS-anchored counterparty agreements, OAuth client credentials. By contrast, the **AID underneath a vLEI is stable across key rotations**, because KERI binds identity to a key event log rather than to a single public key. An organization can rotate keys (which it should do regularly), have its TLS certificate expire and be reissued, or change CAs entirely, **without** changing its legal-entity identity. The vLEI **outlives the certificates and CAs underneath it**.
+- **Persistence through certificate rotation and expiry.** An organization's LEI and KERI identifier can remain stable when its TLS certificate or keys change. Certificate-bound registrations and the binding to a client may still need updating; credential validity and status must still be checked.
 
-- **Survives CA failures and trust-list churn.** Healthcare has lived through CA distrust events, root program changes, and trust-list updates that have broken established connections. Because the verification path for a vLEI runs through KERI/ACDC and is rooted in GLEIF, a CA-related incident does not invalidate organizational identity. The TLS layer may need to be repaired; the legal-entity layer keeps working — and the directory entries, signed assertions, and audit records that point at the vLEI continue to resolve correctly.
+- **Separate trust mechanisms.** A CA trust change does not by itself change the LEI. It can still affect TLS, access to verification material, and whether a transaction is accepted.
 
-In short: **certs and CAs change. The vLEI does not.** This durability is what makes the vLEI a foundation worth building on, rather than another short-lived identity artifact.
+In short: an identifier may persist across certificate changes, but a vLEI credential can expire or be revoked and must be verified.
 

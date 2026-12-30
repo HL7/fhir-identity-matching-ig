@@ -56,6 +56,8 @@ pages:
     title: Golden Record Identity Design Brief
   patient-matching.md:
     title: Patient Matching
+  practitioner-organization-identity.md:
+    title: Practitioner and Organization Identity
   LEI_vLEI_primer.md:
     title: LEI and vLEI Primer
   LEI_vLEI_Profiling.md:
@@ -84,6 +86,7 @@ menu:
     Golden Identity: golden-identity.html
     Patient Matching: patient-matching.html
   Identity: 
+    Practitioner and Organization Identity: practitioner-organization-identity.html
     Oauth Token Type Cross Reference: oauth-token-type-cross-reference.html
     LEI and vLEI Primer: LEI_vLEI_primer.html
     LEI and vLEI Profiling: LEI_vLEI_Profiling.html
