@@ -1,28 +1,24 @@
-<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <mask id="user-non-overlap">
-      <rect x="0" y="0" width="400" height="300" fill="black"/>
-      <circle cx="120" cy="150" r="100" fill="white"/>
-      <circle cx="220" cy="150" r="70" fill="black"/>
-    </mask>
-  </defs>
-
-  <!-- User Identity circle (larger, left) -->
-  <circle cx="120" cy="150" r="100" fill="#E8F5E9" mask="url(#user-non-overlap)"/>
-  <circle cx="120" cy="150" r="100" fill="none" stroke="#4A90E2" stroke-width="2" opacity="0.7"/>
-  
-  <!-- Golden Identity circle (smaller, right) -->
-  <circle cx="220" cy="150" r="70" fill="#FFD54F" stroke="#4A90E2" stroke-width="2" opacity="0.9"/>
-
-  <!-- Organization Identity circle (separate) -->
-  <circle cx="350" cy="150" r="45" fill="#E3F2FD" stroke="#4A90E2" stroke-width="2" opacity="0.7"/>
-  
-  <!-- Labels -->
-  <text x="70" y="155" text-anchor="middle" font-size="21" font-weight="bold" fill="#1565C0">User</text>
-  <text x="70" y="170" text-anchor="middle" font-size="21" font-weight="bold" fill="#1565C0">Identity</text>
-  <text x="220" y="140" text-anchor="middle" font-size="15" font-weight="bold" fill="#1565C0">Golden</text>
-  <text x="220" y="155" text-anchor="middle" font-size="15" font-weight="bold" fill="#1565C0">Patient</text>
-  <text x="220" y="170" text-anchor="middle" font-size="15" font-weight="bold" fill="#1565C0">Identity</text>
-  <text x="350" y="145" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Organization</text>
-  <text x="350" y="160" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Identity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-125 -5 765 645" role="img" aria-labelledby="title description">
+  <title id="title">Digital identity contexts</title>
+  <desc id="description">Digital identity includes Related Person, Practitioner, Organization, and PractitionerRole. PractitionerRole overlaps Practitioner and Organization. Patient overlaps Related Person and extends outside digital identity. Golden Patient is within Patient and digital identity and overlaps Related Person. A person may participate in multiple contexts.</desc>
+  <rect x="-125" y="-5" width="765" height="645" fill="#ffffff"/>
+  <circle cx="320" cy="320" r="300" fill="#f3f8fc" stroke="#8baec8" stroke-width="3"/>
+  <circle cx="173" cy="390" r="110" fill="#e8f5e9" stroke="#51835b" stroke-width="3"/>
+  <circle cx="450" cy="195" r="110" fill="#fff0e8" stroke="#a65c38" stroke-width="3"/>
+  <circle cx="440" cy="450" r="110" fill="#daf2fa" stroke="#38809e" stroke-width="3"/>
+  <circle cx="445" cy="325" r="80" fill="#fbe4ea" fill-opacity="0.8" stroke="#a75070" stroke-width="3"/>
+  <circle cx="85" cy="205" r="195" fill="#e8e5f7" fill-opacity="0.75" stroke="#6a5b99" stroke-width="3"/>
+  <circle cx="158" cy="232" r="110" fill="#f4cb50" fill-opacity="0.8" stroke="#a26309" stroke-width="3"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17344d" text-anchor="middle" font-weight="bold">
+    <text x="330" y="65" font-size="26">Digital Identity</text>
+    <text x="173" y="435" font-size="23">Related Person</text>
+    <text x="450" y="165" font-size="20">Practitioner</text>
+    <text x="445" y="330" font-size="15">PractitionerRole</text>
+    <text x="440" y="490" font-size="20">Organization</text>
+    <text x="25" y="70" font-size="23">Patient</text>
+    <text x="158" y="225" font-size="23">
+      <tspan x="158">Golden</tspan>
+      <tspan x="158" dy="32">Patient</tspan>
+    </text>
+  </g>
 </svg>
