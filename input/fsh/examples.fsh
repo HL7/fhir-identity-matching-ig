@@ -4,19 +4,15 @@ Instance: FastOrgExample
 InstanceOf: FASTIdentityOrganization
 Usage: #example
 Title: "FAST Organization Example"
-Description: "Example Health System — NPI plus LEI (golden record) and a vLEI credential referenced by OOBI/.well-known with its content-addressed SAID."
-* extension[vlei].extension[leiCode].valueString = "5493001KJTIIGC8Y1R12"
-* extension[vlei].extension[credentialSAID].valueString = "EBfdlu8R27Fbx-ehrqwImnK-8Cm79sqbAQ4MmvEAYqao"
-* extension[vlei].extension[source].valueUrl = "https://examplehealth.org/.well-known/vlei/oobi/EBfdlu8R27Fbx-ehrqwImnK-8Cm79sqbAQ4MmvEAYqao"
-* extension[vlei].extension[issuer].valueString = "Qualified vLEI Issuer — Example QVI Inc. (AID: EKY1t...QVI)"
-* extension[vlei].extension[verificationDate].valueDateTime = "2026-05-19T14:32:00Z"
-* extension[vlei].extension[status].valueCode = #active
+Description: "Example Health System with an NPI and an illustrative LEI. The attached empty JSON object demonstrates structure only; it is not a valid vLEI credential."
 * identifier[NPI].type = http://terminology.hl7.org/CodeSystem/v2-0203#NPI "National provider identifier"
 * identifier[NPI].system = "http://hl7.org/fhir/sid/us-npi"
 * identifier[NPI].value = "1234567893"
 * identifier[lei].use = #official
 * identifier[lei].system = "https://www.gleif.org/lei"
 * identifier[lei].value = "5493001KJTIIGC8Y1R12"
+* identifier[lei].extension[vlei].valueAttachment.contentType = #application/json
+* identifier[lei].extension[vlei].valueAttachment.data = "e30="
 * identifier[lei].assigner.display = "GLEIF (via accredited LOU)"
 * active = true
 * name = "Example Health System"

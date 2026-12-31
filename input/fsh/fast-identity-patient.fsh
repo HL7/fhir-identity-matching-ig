@@ -25,10 +25,10 @@
 CodeSystem: FASTIdentifierTypeCS
 Id: fast-identity-identifier-type
 Title: "FAST Identity Identifier Type Code System"
-Description: "Identifier type codes distinguishing Golden Record and CSP-issued person identifiers within FAST Identity."
+Description: "Identifier type codes distinguishing Golden Patient Identifiers and CSP-issued person identifiers within FAST Identity."
 * ^caseSensitive = true
 * ^experimental = true
-* #GRI   "Golden Record Identifier" "A jurisdiction-scoped master person identifier maintained by a governing identity authority. A person may hold more than one (e.g. dual citizenship)."
+* #GRI   "Golden Record Identifier" "A jurisdiction-scoped patient identifier for identifying the subject of treatment or payment. A patient may hold more than one (e.g. across jurisdictions)."
 * #CSPID "Credential Service Provider Identifier" "A person identifier issued by a Credential Service Provider."
 
 CodeSystem: FASTAssuranceLevelCS

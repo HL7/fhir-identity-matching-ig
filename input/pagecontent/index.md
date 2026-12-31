@@ -1,31 +1,12 @@
 <div class="stu-note" markdown="1"> 
 
-STU3 is moving to a model where nationwide commercial credential issuers play a fundamental role in identity management. Providing a common method of identity lookup, verification, authentication, and referencing, with a service that assures the identity and provides authentication as necessary.
+STU3 is moving to a model where commercial credential issuers play a fundamental role in identity management. Off loading the high-assurance processes to these credential issuers allows healthcare organizations to focus on care delivery while ensuring that identities are verified and trusted.
 
 </div>
 
-Creation of a Golden Record and linking that to a Digital Identity and Identity token can create a better age of care and reduced costs for Providers and Payers.  Working with private sector identity providers (IdPs) Common Data Model can create a method to critically reduce issues with patient matching and individual data breaches by creating an environment where trust is created through partnerships.
+This Implementation Guide (IG) defines the use of Digital Identity and Identity token use in healthcare workflows to create more safe and privacy-preserving care; and reduced costs for Providers and Payers. The goal of this IG is to provide methodology to support high-assurance (e.g., IAL2, AAL2, etc) identities for patients, related persons to the patient, healthcare professionals, and organizations involved in healthcare transactions. Cross-organizational communication needs high-assurance identity of the practitioner, their role, and the organization they represent. The Patient identifier communicated needs to be verifiable and trustworthy. Support for Patients to use digital identity when they present or access their health information and payment information. While supporting healthcare workflows where the patient can't provide digital identity information or authentication directly.  The IG aims to ensure that all parties involved can reliably verify identities and maintain trust in the healthcare ecosystem.
 
-A possible workflow to create and use a Golden Record would be:
-
-1. An acceptable IdP signs a person up, either through the IdP’s portal or at point of care, and creates a digital identity and token identifier.  The IdP would use verified demographics and biometrics (e.g. photo, 3D scan, etc.) as part of the creation, in future, this could include mobile Drivers Licenses or other sources of trusted identification
-2. Each IdP shares that identity Common Data Model information with the other partnered IdPs creating a Golden Record common across all IdPs with one patient identifier that is used wherever that patient gets care. Each IdP may have separate internal identifiers but only the shared identifier is the Golden Record identifier.
-3. On the Payer/Provider side, the organization signs up with one of the IdP partners for provision of identity verification.
-  - Larger hospitals may have identity verification terminal (as in airports)
-  - Smaller may have portal that brings up picture and PII that can be verified by the admitting clerk.
-4. On initial or additional visit, user presents their phone app/card/etc. containing the token/QR Code or logs in with verification terminal.
-  - In the case of a portal with PII and photo, a notification goes to the patient’s phone that their ID is being used and to agree/disagree with its use.
-5. Once verified, the Payer/Provider uses the identifier code to query the Golden Record on IdP and ingest that patient’s/member’s information.
-6. Once ingested, the Payer/Provider does TEFCA/etc. query using Golden Record identifier and gathers all patient records.
-
-Demographic updates to a patient/member record are done either through IdP or Payer/Provider with validation.  These updates can be done at point of care or through an IdP portal. Updates from Payer/Provider without terminals are held until validated by IdP via a terminal or an on-line portal.
-
-- Updates to demographics can be pushed to the Payer/Provider when the record is accessed or may be pushed to their system at time of update, depending on design.
-- The Payer/Provider would have the choice to only store Identifier and limited demographics (Name/DOB/etc.) locally and reply on the Golden Record when demographics needed.
-
-This is done as a private sector initiative with Login.gov/VA/DOD/SSA/etc. participating but not owning. Once established, this identity could grow beyond healthcare to be used wherever identity is required.
-
-### HL7
+## HL7
 
 [HL7](http://hl7.org/), which stands for Health Level Seven, creates standards to help different healthcare computer systems talk to each other. These HL7 standards are a special language or set of rules that lets information be shared between hospitals, doctors’ offices (e.g. Electronic Health Record Systems), labs, patients (e.g. via patient portals), pharmacies, and insurers, among others.
 
@@ -37,27 +18,22 @@ To learn more about HL7, you can visit the website [hl7.org](http://hl7.org/)
 
 The people at HL7 make guides that explain how to use the rules (standards) for different things. These guides bring the rules together and show how to use them for specific purposes.
 
-### This Guide
-
-This IG focuses on a Golden Identity for data subjects (aka Patient, or Client), and user identity (a.k.a., healthcare professional, patient as user, relative or other authorized agent) and organizations (a.k.a., providers, payers, etc).  The IG provides guidance on APIs and workflows that support identity verification, patient matching, and digital identity management in the context of healthcare transactions. The IG also provides guidance on how to use FHIR resources to support these workflows. 
-
-This Implementation Guide was designed with the goals of:
-
-- Establishing a Digital Identifier standard that can be used along with limited demographics to deterministically match on an individual human or organizational identity including across different systems, and considering its relative accuracy matching with this identifier is the preferred matching method;
-- Improving patient matching that continues to rely on demographics, so that matching is based on attributes verified at a high level of assurance along with rubrics determined through stakeholder consensus--giving implementers a framework that may be considered recognized security practices for patient matching and identity management;
-- Establishing a well-defined 1) professional healthcare user and 2) consumer-facing identity management playbook that begins with the identity verification event and continues through a transaction with requirements of identity services, requesters, and responders, in order to provide measurable confidence in the identities of all parties to a healthcare transaction such that reliable health data results may be returned, results returned more often, with increased predictably, and at increasing scale;
-- Establishing a reliable and unambiguous mechanism to identify organizations, proving their bona fides and their ownership through the existing Global Legal Entity Identifier Foundation (GLEIF) and the Legal Entity Identifier (LEI);
-- Utilize a verifiable credential bound to the LEI called a Verifiable Legal Entity Identifier (vLEI) in order to provide a cryptographic capability to assert organizational and individual identity as an alternative to Digital Certificates;
-- Make use of credentials that are chained to the vLEI for a legal entity that assert what authorizations the organization has obtained and who at the organization is delegating this authority.
+## This Guide
 
 This guide is divided into several pages which are listed in the menu bar.
 
 - [Home](index.html): The home page provides the introduction and background for this project and general requirements that apply to all workflows described in this guide.
 - [Use Cases](use-cases.html): This page provides workflows around core Identity concepts, as well as Use Case workflows that highlight different types of healthcare transactions.
-- [Golden Identity](golden-identity.html): This page describes the appropriate usage of identity for associating with the subject's data (Patient or Client) for cross-organizational exchange.
-- Identity
+- Patient: This section includes special handling for patient identity management, and related people to that patient.
+  - [Golden Identity](golden-identity.html): This page describes the appropriate usage of identity for associating with the subject's data (Patient or Client) for cross-organizational exchange. This includes a digital identity, and user, for the patient or a related person to that patient.
+  - [Patient Matching](patient-matching.html): This page provides guidance on matching patients across different healthcare organizations using Golden Patient Identifiers and other identity attributes when no Golden Patient Identifier is available.
+- Identity: This section covers identity management for practitioners, and organizations.
+  - [Practitioner and Organization Identity](practitioner-organization-identity.html): This page introduces SEDI, ACDC, KERI, the proposed practitioner-to-role-to-organization relationships, and open design questions.
   - [LEI and vLEI Primer](LEI_vLEI_primer.html): This page provides an introduction to LEI and vLEI concepts for organizational identity.
   - [LEI and vLEI Profiling](LEI_vLEI_Profiling.html): This page provides guidance on profiling LEI and vLEI for verifiable organizational identity.
   - [FHIR Identity](identity.html): This page provides best practices for individual and organizational identity management in the healthcare context.
 - [Artifacts](artifacts.html): This page provides additional conformance artifacts for FHIR resources.
-- [About](about.html): This page includes background, download details, industry initiatives, the glossary, and change log for this IG.
+- [About](about.html): This page includes background, download details, and other relevant information about this IG.
+  - [Industry Initiatives](industry-initiatives.html): This page provides information on relevant industry initiatives related to identity management in healthcare.
+  - [Glossary](glossary.html): This page provides definitions for terms and concepts used throughout this guide.
+  - [Change Log](changelog.html): This page provides a record of changes and updates made to this IG.

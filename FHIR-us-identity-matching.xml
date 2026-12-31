@@ -36,8 +36,6 @@
 <artifact id="ValueSet/GoldenIdentifierTypeVS" key="ValueSet-GoldenIdentifierTypeVS" name="Golden Identifier Type Value Set"/>
 <artifact id="Patient/GoldenRecordCSPExampleFromJson" key="Patient-GoldenRecordCSPExampleFromJson" name="Golden Record CSP Example"/>
 <artifact id="Patient/GoldenRecordMultiCSPExampleFromJson" key="Patient-GoldenRecordMultiCSPExampleFromJson" name="Golden Record Multi-CSP Example"/>
-<artifact id="StructureDefinition/GoldenRecordPatientUSCore" key="StructureDefinition-GoldenRecordPatientUSCore" name="Golden Record Patient (US Core)"/>
-<artifact id="StructureDefinition/GoldenRecordPatient" key="StructureDefinition-GoldenRecordPatient" name="Golden Record Patient (Universal)"/>
 <artifact id="Patient/GoldenRecordPatientCSPExample" key="Patient-GoldenRecordPatientCSPExample" name="Golden Record Patient — CSP assigner (base FHIR Patient)"/>
 <artifact id="Patient/GoldenRecordPatientUSCoreExample" key="Patient-GoldenRecordPatientUSCoreExample" name="Golden Record Patient — US Core realm adapter (EHR)"/>
 <artifact id="Patient/GoldenRecordPatientMultiCSPExample" key="Patient-GoldenRecordPatientMultiCSPExample" name="Golden Record Patient — multiple CSP-issued identifiers"/>
@@ -62,12 +60,13 @@
 <artifact deprecated="true" id="NamingSystem/Identity-HL7-Person-Identifier" key="NamingSystem-Identity-HL7-Person-Identifier" name="Identity-HL7-Person-Identifier"/>
 <artifact deprecated="true" id="Bundle/MATCHOperationResponse" key="Bundle-MATCHOperationResponse" name="MATCHOperationResponse"/>
 <artifact id="StructureDefinition/oidc-token" key="StructureDefinition-oidc-token" name="OpenID Connect ID Token"/>
-<artifact id="StructureDefinition/organization-vlei" key="StructureDefinition-organization-vlei" name="Organization vLEI"/>
 <artifact deprecated="true" id="Patient/ExamplePatientINCOMPLETE" key="Patient-ExamplePatientINCOMPLETE" name="Patient-INCOMPLETE"/>
 <artifact deprecated="true" id="Patient/ExamplePatientL0" key="Patient-ExamplePatientL0" name="Patient-L0"/>
 <artifact deprecated="true" id="Patient/ExamplePatientL1" key="Patient-ExamplePatientL1" name="Patient-L1"/>
 <artifact deprecated="true" id="Patient/ExamplePatientL2" key="Patient-ExamplePatientL2" name="Patient-L2"/>
 <artifact deprecated="true" id="Patient/ExamplePatient" key="Patient-ExamplePatient" name="Patient1"/>
+<artifact id="StructureDefinition/GoldenRecordPatientUSCore" key="StructureDefinition-GoldenRecordPatientUSCore" name="US Core Golden Record Patient"/>
+<artifact id="StructureDefinition/GoldenRecordPatient" key="StructureDefinition-GoldenRecordPatient" name="Universal Golden Record Patient"/>
 <artifact deprecated="true" id="Organization/abc-hospital" key="Organization-abc-hospital" name="abc-hospital"/>
 <artifact deprecated="true" id="Organization/def-idp" key="Organization-def-idp" name="def-idp"/>
 <artifact deprecated="true" id="RelatedPerson/patient-authorized-representative" key="RelatedPerson-patient-authorized-representative" name="patient-authorized-representative"/>
@@ -95,6 +94,7 @@
 <page key="LEI_vLEI_Profiling" name="LEI and vLEI Profiling"/>
 <page key="oauth-token-type-cross-reference" name="OAuth Token Type Cross Reference"/>
 <page key="patient-matching" name="Patient Matching"/>
+<page key="practitioner-organization-identity" name="Practitioner and Organization Identity"/>
 <page key="toc" name="Table of Contents"/>
 <page key="use-cases" name="Use Cases"/>
 </specification>

@@ -1,15 +1,5 @@
 # Golden Record Identifier — Design Brief
 
-**Workgroup:** HL7 FAST Interoperable Digital Identity and Patient Matching
-**Author:** Mark Scrimshire, Co-Lead
-**Date:** July 23, 2026
-**Status:** DRAFT for workgroup discussion
-**Scope of this brief:** (1) whether the Golden Record Identifier profile should derive from base FHIR Patient rather than US Core Patient; and (2) which identity attributes belong inside the Golden Record boundary versus employment, organizational, role, and other contextual data.
-
-**Companion artifact:** `IDI-Patient-GoldenRecord.fsh` — a refined FHIR Shorthand profile implementing the recommendation in this brief.
-
----
-
 ## 1. Where this sits in the IG today
 
 The STU3 working branch (`stu3`, version `3.0.0-current`, FHIR R4, depends on `hl7.fhir.us.core: 6.1.0`) already contains an in-progress artifact in `input/fsh/Patient.fsh`:
@@ -32,7 +22,7 @@ Deriving from **US Core Patient (6.1.0)** inherits the US Core must-support set 
 
 ### 2.2 The core question: what is a Golden Record Identifier *for*?
 
-The Golden Record Identifier is a **durable, cross-domain identity token** — a way to assert "this is the same person" across organizations, networks, and credential service providers (CSPs). Its job is identity *resolution*, not clinical data exchange. That framing drives the trade-off.
+The Golden Record Identifier is a **durable patient identifier** — a way to identify the patient as the subject of treatment, payment, and related records across organizations, networks, and credential service providers (CSPs). Its job is patient identity *resolution*, not identification of a practitioner, RelatedPerson, or organization. That framing drives the trade-off.
 
 | Consideration | Base FHIR Patient | US Core Patient |
 |---|---|---|
@@ -51,7 +41,7 @@ The Golden Record Identifier is a **durable, cross-domain identity token** — a
 
 Rationale:
 
-The Golden Record Identifier is a context-neutral identity construct. Binding its normative definition to US Core forces every assigner — including CSPs and payers that are not US Core producers, and any future international reuse — to satisfy USCDI clinical must-supports that have nothing to do with establishing "who this is." Keeping the authoritative profile on base Patient preserves the clean separation between *identity* and *clinical/demographic* data that section 3 of this brief formalizes, and it stays consistent with the deliberately minimal, weighted-attribute philosophy of the STU2 `$IDI-match` design.
+The Golden Record Identifier is a patient identity construct that can be used across organizations and workflows involving the patient as subject. Binding its normative definition to US Core forces every assigner — including CSPs and payers that are not US Core producers, and any future international reuse — to satisfy USCDI clinical must-supports that have nothing to do with establishing "who this is." Keeping the authoritative profile on base Patient preserves the clean separation between *identity* and *clinical/demographic* data that section 3 of this brief formalizes, and it stays consistent with the deliberately minimal, weighted-attribute philosophy of the STU2 `$IDI-match` design.
 
 At the same time, because the IG already depends on US Core 6.1.0 and EHRs are the primary match responders, we should not strand US-realm implementers. The companion profile (`GoldenRecordPatientUSCore`, `Parent: us-core-patient`) applies the same slice inside a US Core record, so an EHR persists the Golden Patient Identifier with zero additional modeling. Both profiles share one slice definition, so there is a single source of truth for the identifier structure.
 
@@ -127,7 +117,7 @@ A single test distinguishes the two: *if the attribute can change without the pe
 Two adjacent items in the action list intersect this boundary and should be cross-referenced when this brief is socialized:
 
 - **Identity assurance.** The IG's IDIAL levels (IDIAL1.5 / 1.8 / 2) qualify *how well* the core attributes were verified. Assurance metadata — the IAL achieved, verification date, and per-attribute verification status — is **inside** the boundary as metadata about the identity assertion. The companion FSH marks where an assurance extension attaches to the Golden Patient Identifier slice (placeholder pending a canonical URL decision).
-- **Organizational identity (LEI/vLEI).** The person's *organizational role* is explicitly **outside** the personal Golden Record boundary. The organization's own identity is modeled separately via LEI/vLEI (item #6), and an individual's authority to act for that organization is a **vLEI role credential** — a contextual, revocable relationship, not a core personal attribute. Keeping this out of the personal boundary is what lets the same person carry different roles across organizations without fragmenting their Golden Record.
+- **Organizational identity (LEI/vLEI).** The person's *organizational role* is explicitly **outside** the personal Golden Record boundary. The organization's own identity is modeled separately, potentially using LEI/vLEI. A separate organizational role credential can express a contextual, revocable relationship, not a core patient identity attribute. The proposed SEDI-anchored practitioner approach and the open question of which role credential profile to use are described in [Practitioner and Organization Identity](practitioner-organization-identity.html).
 
 ---
 
